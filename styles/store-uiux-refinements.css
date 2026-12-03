@@ -1,0 +1,144 @@
+/* Ozylix shared UI refinements — calm hierarchy, generous touch areas, restrained depth. */
+html body {
+  --gutter: clamp(18px, 4vw, 48px);
+  --ui-bg: #faf8f6;
+  --ui-surface: #fff;
+  --ui-soft: #f1e6e2;
+  --ui-line: #e5dadd;
+  --ui-ink: #30262b;
+  --ui-muted: #74636b;
+  --ui-accent: #8e2333;
+  color: var(--ui-ink);
+  font-size: 15px;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+html body :is(.container, .page-header, .shop-header) {
+  scroll-margin-top: 96px;
+}
+html body .container { max-width: 1240px; }
+html body :is(p, li) { line-height: 1.7; }
+html body :is(h1, h2, h3, h4, .section-title) { text-wrap: balance; }
+html body :is(.page-header, .shop-header) { padding-block: clamp(30px, 5vw, 56px) clamp(24px, 3vw, 36px); }
+html body :is(.page-header, .shop-header) p { max-width: 62ch; font-size: 15px; line-height: 1.7; }
+html body .section { padding-block: clamp(48px, 6vw, 80px); }
+html body .sec-head { gap: 16px 24px; margin-bottom: clamp(22px, 3vw, 32px); }
+html body .section-title { font-size: clamp(28px, 3.3vw, 42px); line-height: 1.14; }
+html body .section-subtitle { font-size: 14px; line-height: 1.7; }
+
+/* A flat, quiet surface with a single soft edge keeps content ahead of decoration. */
+html body :is(.product-card, .cat-card, .cat-card-sm, .promo-card, .blog-card,
+  .cert-card, .trust-tile, .fizz-counter, .faq-item, .contact-card, .about-card) {
+  border-color: var(--ui-line);
+  box-shadow: 0 2px 12px rgba(48, 38, 43, .045);
+}
+html body :is(.cart-items-box, .cart-summary-box, .checkout-form, .checkout-section,
+  .ck-section, .auth-box, .rv-card, .rv-form) {
+  box-shadow: 0 2px 12px rgba(48, 38, 43, .035);
+}
+
+/* Primary actions stay unmistakable; secondary actions stay quiet. */
+html body :is(.btn-primary, .btn-outline, .btn-secondary, .btn-gold, .btn-qadd,
+  .btn-wishlist, .btn-buynow, .add-cart-btn, .buy-now-btn, .checkout-btn,
+  .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn,
+  .filter-toggle, .filter-drawer-apply, .footer-nl button, .auth-btn) {
+  min-height: 44px;
+  padding-block: 11px;
+  line-height: 1.25;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease,
+    color .18s ease, box-shadow .18s ease;
+}
+html body :is(.btn-wishlist, .qty-btn, .sc-qty-btn, .b-qty-btn,
+  .nav-icon-btn, .app-topbar-btn, .sc-close, .app-menu-close,
+  .filter-drawer-close, .wa-close-popup, .auth-close) {
+  min-width: 44px;
+  min-height: 44px;
+}
+html body .product-card :is(.btn-qadd, .btn-wishlist) { min-height: 44px; }
+html body .product-card .btn-wishlist { width: 44px; min-width: 44px; }
+html body .product-card .btn-buynow { min-height: 44px; }
+html body .app-nav-label { font-size: .67rem; line-height: 1.2; }
+html body :is(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+html body :is(button, a, [role="button"]):disabled,
+html body [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+html body textarea { min-height: 120px; }
+
+/* Restrained feedback, only where a real pointer hover is available. */
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.btn-primary, .btn-outline, .btn-secondary, .btn-gold,
+    .btn-qadd, .btn-buynow, .add-cart-btn, .buy-now-btn, .checkout-btn,
+    .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn):hover {
+    transform: translateY(-1px);
+  }
+  html body :is(.product-card, .cat-card, .cat-card-sm, .blog-card):hover {
+    box-shadow: 0 8px 22px rgba(48, 38, 43, .075);
+  }
+}
+html body :is(button, a, [role="button"]):active { transform: scale(.985); }
+html body :is(.btn-primary, .btn-gold, .add-cart-btn, .buy-now-btn, .checkout-btn,
+  .btn-buynow, .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn) {
+  background-color: var(--ui-accent);
+}
+html body :is(.btn-outline, .btn-secondary) { border-color: var(--ui-line); }
+
+@media (max-width: 1024px) {
+  html body { --gutter: clamp(16px, 4vw, 24px); }
+  html body .app-topbar-btn { width: 44px; height: 44px; }
+  html body .app-nav-item { min-height: 52px; }
+  html body .app-bottom-nav { padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body #page-product .product-page { gap: 28px; }
+}
+
+@media (max-width: 700px) {
+  html body { font-size: 15px; }
+  html body .section { padding-block: 48px; }
+  html body .section-title { font-size: clamp(27px, 7vw, 32px); }
+  html body .section-subtitle { font-size: 14px; }
+  html body .section-label { font-size: 10px; letter-spacing: .14em; }
+  html body .sec-head { align-items: flex-start; gap: 10px 14px; margin-bottom: 22px; }
+  html body .page-header p { font-size: 14px; }
+  html body #page-product .product-page { gap: 22px; }
+  html body #page-product :is(.add-cart-btn, .buy-now-btn) { min-height: 48px; padding-inline: 14px; }
+  html body .product-card .p-brand { font-size: 9px; }
+  html body .product-card .p-name { font-size: 13px; line-height: 1.45; }
+  html body .product-card .p-rating { font-size: 10px; }
+  html body .product-card .tier-offer-tag { font-size: 9px; }
+  html body .product-card .btn-buynow { min-height: 42px; font-size: 11px; }
+  html body :is(.footer-nl, .form-row, .contact-actions) { flex-wrap: wrap; }
+  html body .footer-nl :is(input, button) { min-width: 0; }
+}
+
+@media (max-width: 380px) {
+  html body { --gutter: 14px; }
+  html body .section { padding-block: 40px; }
+  html body .app-nav-label { font-size: 9px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html body :is(.app-topbar, .app-bottom-nav, .app-menu-overlay,
+    .side-cart-overlay, .wa-chat-popup, .mobile-menu) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  html body *, html body *::before, html body *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
