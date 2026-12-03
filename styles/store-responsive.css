@@ -470,10 +470,8 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
  html body #page-faq .faq-topic h2 { font-size:19px; }
 }
 
-/* ── Ozylix floating mobile navigation ──────────────────────────────────
-   Keep the existing five storefront actions; restyle the rail to feel like
-   the supplied floating-pill reference while retaining Ozylix's berry/cream
-   palette and the iOS safe-area spacing. */
+/* ── Ozylix unified mobile bottom navigation ────────────────────────────
+   One continuous glass strip with a single active glass highlight. */
 @media (max-width: 700px) {
   :root {
     --store-tab-height: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -483,35 +481,51 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
     left: 12px;
     right: 12px;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
-    height: 82px !important;
-    padding: 7px 8px !important;
+    height: 72px !important;
+    padding: 6px !important;
     align-items: stretch;
-    gap: 2px;
-    border: 1px solid rgba(192, 57, 74, 0.08);
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.97) !important;
-    box-shadow: 0 14px 32px rgba(72, 62, 70, 0.14),
-      0 3px 9px rgba(72, 62, 70, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    gap: 0;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.64) !important;
+    box-shadow: 0 12px 28px rgba(72, 62, 70, 0.14),
+      0 2px 8px rgba(72, 62, 70, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
   }
 
   html body .app-bottom-nav .app-nav-item {
+    flex: 1 1 0;
     min-width: 0;
-    min-height: 66px;
-    padding: 8px 2px;
-    gap: 5px;
-    border-radius: 21px;
+    min-height: 0;
+    margin: 0;
+    padding: 7px 1px;
+    gap: 4px;
+    border: 1px solid transparent;
+    border-radius: 999px;
     color: var(--t-low, #6b6570);
-    transition: color 180ms ease, background-color 180ms ease,
-      box-shadow 180ms ease, transform 180ms ease;
+    background: transparent !important;
+    box-shadow: none;
+    transition: color 200ms ease, background-color 220ms ease,
+      border-color 220ms ease, box-shadow 220ms ease, transform 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The shared motion script glazes all buttons; the nav has one active surface instead. */
+  html body .app-bottom-nav .app-nav-item > .oz-button-glass {
+    display: none !important;
   }
 
   html body .app-bottom-nav .app-nav-item.active {
     color: var(--indigo, #c0394a);
-    background: rgba(192, 57, 74, 0.09);
-    box-shadow: 0 2px 7px rgba(72, 62, 70, 0.045);
+    background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.76), rgba(192, 57, 74, 0.10)) !important;
+    border-color: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 4px 10px rgba(72, 62, 70, 0.09),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(9px) saturate(165%);
+    -webkit-backdrop-filter: blur(9px) saturate(165%);
   }
 
   html body .app-bottom-nav .app-nav-item:active {
@@ -526,19 +540,19 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
   html body .app-bottom-nav .app-nav-icon {
     display: grid;
     place-items: center;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     line-height: 1;
   }
 
   html body .app-bottom-nav .app-nav-icon svg {
-    width: 24px;
-    height: 24px;
+    width: 23px;
+    height: 23px;
   }
 
   html body .app-bottom-nav .app-nav-label {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 600;
     line-height: 1.15;
     text-overflow: ellipsis;
