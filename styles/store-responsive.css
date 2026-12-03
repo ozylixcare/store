@@ -470,71 +470,67 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
  html body #page-faq .faq-topic h2 { font-size:19px; }
 }
 
-/* ── Ozylix unified mobile bottom navigation ────────────────────────────
-   One continuous glass strip with a single active glass highlight. */
+/* ── Ozylix reference-matched mobile navigation ─────────────────────────
+   Full-width frosted strip; the selected destination uses the berry accent,
+   while all five actions remain unboxed. */
 @media (max-width: 700px) {
   :root {
-    --store-tab-height: calc(96px + env(safe-area-inset-bottom, 0px));
+    --store-tab-height: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
   html body .app-bottom-nav {
-    left: 12px;
-    right: 12px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
-    height: 72px !important;
-    padding: 6px !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
     align-items: stretch;
     gap: 0;
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.64) !important;
-    box-shadow: 0 12px 28px rgba(72, 62, 70, 0.14),
-      0 2px 8px rgba(72, 62, 70, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(14px) saturate(155%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+    border: 0;
+    border-top: 1px solid rgba(72, 62, 70, 0.10);
+    border-radius: 0;
+    background: rgba(250, 249, 250, 0.90) !important;
+    box-shadow: 0 -4px 16px rgba(72, 62, 70, 0.07);
+    backdrop-filter: blur(14px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
   }
 
   html body .app-bottom-nav .app-nav-item {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 0;
+    min-height: 44px;
     margin: 0;
-    padding: 7px 1px;
+    padding: 4px 1px;
     gap: 4px;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    border: 0 !important;
+    border-radius: 0;
     color: var(--t-low, #6b6570);
     background: transparent !important;
-    box-shadow: none;
-    transition: color 200ms ease, background-color 220ms ease,
-      border-color 220ms ease, box-shadow 220ms ease, transform 160ms ease;
+    box-shadow: none !important;
+    transition: color 180ms ease, opacity 120ms ease;
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* The shared motion script glazes all buttons; the nav has one active surface instead. */
+  /* Keep the shared liquid-button script from creating five separate glass cards. */
   html body .app-bottom-nav .app-nav-item > .oz-button-glass {
     display: none !important;
   }
 
   html body .app-bottom-nav .app-nav-item.active {
     color: var(--indigo, #c0394a);
-    background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.76), rgba(192, 57, 74, 0.10)) !important;
-    border-color: rgba(255, 255, 255, 0.86);
-    box-shadow: 0 4px 10px rgba(72, 62, 70, 0.09),
-      inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(9px) saturate(165%);
-    -webkit-backdrop-filter: blur(9px) saturate(165%);
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
   }
 
   html body .app-bottom-nav .app-nav-item:active {
-    transform: scale(0.97);
+    transform: none;
+    opacity: 0.72;
   }
 
   html body .app-bottom-nav .app-nav-item:focus-visible {
     outline: 2px solid var(--indigo, #c0394a);
-    outline-offset: 2px;
+    outline-offset: -3px;
   }
 
   html body .app-bottom-nav .app-nav-icon {
@@ -552,7 +548,7 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
   html body .app-bottom-nav .app-nav-label {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 600;
     line-height: 1.15;
     text-overflow: ellipsis;
@@ -560,7 +556,7 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
   }
 
   html body .app-bottom-nav .app-nav-dot {
-    top: 3px;
+    top: 2px;
     right: 14%;
   }
 }
