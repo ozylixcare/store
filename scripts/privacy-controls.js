@@ -45,7 +45,6 @@
     box.querySelector('#ozAnalytics').checked = !!p && p.analytics === true;
     box.querySelector('#ozAdvertising').checked = !!p && p.advertising === true;
     box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { var c = b.dataset.choice; save(c === 'all' || c === 'save' && box.querySelector('#ozAnalytics').checked, c === 'all' || c === 'save' && box.querySelector('#ozAdvertising').checked); }; });
-    box.addEventListener('close', function () { box.remove(); }, { once: true });
     box.showModal();
   }
   function boot() {

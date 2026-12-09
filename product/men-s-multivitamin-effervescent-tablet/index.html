@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-<script src="/scripts/privacy-controls.js?v=20261209-refresh"></script>
+<script src="/scripts/privacy-controls.js?v=20261020-privacy"></script>
 <script defer src="/scripts/account-privacy.js?v=20261020-privacy"></script>
 <style>
 /* Permission-safe customer reminders. No browser permission is requested until the customer presses Allow. */
@@ -1030,22 +1030,35 @@
         <span>FSSAI Licensed &middot; Lab Tested</span>
       </div>
 
-      <h1 class="shader-headline">Effervescent wellness.<br> <span>Made in India.</span></h1>
+      <h1 class="shader-headline">
+        <span class="sh-line sh-line-1">Effervescent</span>
+        <span class="sh-line sh-line-2">Wellness</span>
+        <span class="sh-line sh-line-3">Made in India</span>
+      </h1>
 
       <p class="shader-sub">
-        Explore effervescent vitamins, spirulina and Ayurvedic supplements made at our facility in Anand, Gujarat.
+        Fast-absorbing effervescent vitamins, spirulina and ayurvedic supplements —
+        manufactured in our own FSSAI licensed facility in Anand, Gujarat.
       </p>
 
       <div class="shader-cta-row">
-        <button class="shader-btn-primary" onclick="showPage('shop')">Shop all products</button>
+        <button class="shader-btn-primary" onclick="showPage('shop')">Shop All Products</button>
       </div>
     </div>
 
     <!-- Pulsing glow ring + rotating circular text (the PulsingBorder analogue) -->
-    <div class="wellness-hero-art" aria-hidden="true">
-      <img src="/assets/products/cutouts/30.webp" alt="" decoding="async">
-      <img src="/assets/products/cutouts/37.webp" alt="" decoding="async">
-      <img src="/assets/products/cutouts/38.webp" alt="" decoding="async">
+    <div class="shader-ring-wrap" aria-hidden="true">
+      <div class="shader-ring"></div>
+      <svg class="shader-ring-text" viewBox="0 0 100 100">
+        <defs>
+          <path id="shaderRingPath" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+        </defs>
+        <text>
+          <textPath href="#shaderRingPath" startOffset="0%">
+            OZYLIX &middot; EMPOWER YOUR HEALTH &middot; OZYLIX &middot; EMPOWER YOUR HEALTH &middot;
+          </textPath>
+        </text>
+      </svg>
     </div>
   </section>
 
@@ -1351,7 +1364,7 @@
     </div>
   </section>
 
-<script defer src="/scripts/banners.min.js?v=20261209-storefront"></script>
+<script defer src="/scripts/banners.min.js?v=20261003-origin-refresh-1"></script>
 
   <!-- FAQ PREVIEW -->
   <section class="section" style="background:var(--green-wash)">
@@ -1660,9 +1673,9 @@
       <button class="cpill" data-cat="combos" onclick="filterCat('combos',this)">Combos</button>
     </div>
     <div class="oz-search-panel" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 16px;padding:14px 16px;background:var(--sub-1);border:1px solid var(--light-gray);border-radius:16px">
-      <label for="shopSearch" style="font-weight:800;font-size:.82rem;white-space:nowrap">Search supplements</label>
+      <label for="shopSearch" style="font-weight:800;font-size:.82rem;white-space:nowrap">&#128269; Search your wellness goal</label>
       <div style="display:flex;gap:8px;flex:1;min-width:240px">
-        <input id="shopSearch" type="search" autocomplete="off" placeholder="Try spirulina or energy" aria-label="Search products" oninput="updateShopSearch(this.value)" style="flex:1;border:1px solid var(--light-gray);border-radius:100px;padding:11px 15px;background:var(--off-white);color:var(--dark);font:inherit">
+        <input id="shopSearch" type="search" autocomplete="off" placeholder="Try glutathione, spirulina, energy, skin..." aria-label="Search products" oninput="updateShopSearch(this.value)" style="flex:1;border:1px solid var(--light-gray);border-radius:100px;padding:11px 15px;background:var(--off-white);color:var(--dark);font:inherit">
         <button type="button" class="btn-outline" onclick="clearShopSearch()" style="padding:10px 16px">Clear</button>
       </div>
       <span id="shopSearchHint" style="font-size:.74rem;color:var(--gray)">Search names, benefits, categories and tags.</span>
@@ -1855,8 +1868,8 @@
     <div class="ck-header-card">
       <div class="ck-header-left">
         <div class="ck-header-badge">Secure Checkout</div>
-        <h1 class="checkout-title">Checkout</h1>
-        <p style="font-size:.82rem;color:var(--t-low);margin:0">Enter your delivery details and choose how to pay.</p>
+        <div style="font-size:1.8rem;margin:6px 0 4px;font-weight:700">Almost There!</div>
+        <p style="font-size:.82rem;color:var(--t-low);margin:0">Complete your order in under a minute — free delivery, FSSAI licensed, made in India.</p>
       </div>
       <div class="ck-header-steps">
         <div class="ck-hstep ck-hstep-done">Cart ✓</div>
@@ -1880,47 +1893,47 @@
           </div>
           <div class="ck-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
             <span>👤 <strong style="margin-left:6px">Contact Details</strong></span>
-            <button id="ckSignInLink" type="button" onclick="openAuth('login')">Sign in</button>
+            <span id="ckSignInLink" style="font-size:.74rem;font-weight:600;color:var(--green);cursor:pointer;text-decoration:underline" onclick="openAuth('login')">Sign in</span>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="ckFirstName">First Name</label><input id="ckFirstName" class="form-input" type="text" placeholder="Enter first name" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
-            <div class="form-group"><label class="form-label" for="ckLastName">Last Name</label><input id="ckLastName" class="form-input" type="text" placeholder="Enter last name" autocomplete="family-name" autocapitalize="words" enterkeyhint="next"></div>
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" placeholder="Enter first name" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" placeholder="Enter last name" autocomplete="family-name" autocapitalize="words" enterkeyhint="next"></div>
           </div>
-          <div class="form-group"><label class="form-label" for="ckEmail">Email Address</label><input id="ckEmail" class="form-input" type="email" placeholder="email@example.com" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
-          <div class="form-group"><label class="form-label" for="ckPhone">Mobile Number</label><input id="ckPhone" class="form-input" type="tel" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
+          <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" type="email" placeholder="email@example.com" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
+          <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" type="tel" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
 
           <div class="ck-section-title">📍 <strong style="margin-left:6px">Delivery Address</strong></div>
-          <div class="form-group"><label class="form-label" for="ckAddress1">Address Line 1</label><input id="ckAddress1" class="form-input" type="text" placeholder="House / Flat No., Street" autocomplete="address-line1" autocapitalize="words" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
-          <div class="form-group"><label class="form-label" for="ckAddress2">Address Line 2</label><input id="ckAddress2" class="form-input" type="text" placeholder="Area / Locality (optional)" autocomplete="address-line2" autocapitalize="words" enterkeyhint="next"></div>
+          <div class="form-group"><label class="form-label">Address Line 1</label><input class="form-input" type="text" placeholder="House / Flat No., Street" autocomplete="address-line1" autocapitalize="words" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
+          <div class="form-group"><label class="form-label">Address Line 2</label><input class="form-input" type="text" placeholder="Area / Locality (optional)" autocomplete="address-line2" autocapitalize="words" enterkeyhint="next"></div>
           <div class="ck-loc-row">
-            <div class="form-group"><label class="form-label" for="ckCity">City</label><input id="ckCity" class="form-input" type="text" placeholder="City" autocomplete="address-level2" autocapitalize="words" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
-            <div class="form-group"><label class="form-label" for="ckState">State</label><input id="ckState" class="form-input" type="text" placeholder="State" autocomplete="address-level1" autocapitalize="words" enterkeyhint="next"></div>
-            <div class="form-group"><label class="form-label" for="ckPinInput">PIN Code</label><input class="form-input" id="ckPinInput" type="text" placeholder="6-digit PIN" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" enterkeyhint="done" oninput="this.classList.remove('field-error');checkPincode(this.value)"></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" type="text" placeholder="City" autocomplete="address-level2" autocapitalize="words" enterkeyhint="next" oninput="this.classList.remove('field-error')"></div>
+            <div class="form-group"><label class="form-label">State</label><input class="form-input" type="text" placeholder="State" autocomplete="address-level1" autocapitalize="words" enterkeyhint="next"></div>
+            <div class="form-group"><label class="form-label">PIN Code</label><input class="form-input" id="ckPinInput" type="text" placeholder="6-digit PIN" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" enterkeyhint="done" oninput="this.classList.remove('field-error');checkPincode(this.value)"></div>
             <div id="pinStatus" style="display:none;font-size:.72rem;margin-top:4px;font-weight:600"></div>
           </div>
           <div class="form-row" style="margin-top:10px">
-            <div class="form-group" style="margin-bottom:0"><label class="form-label" for="ckCountry">Country</label><input id="ckCountry" class="form-input" type="text" value="India" readonly tabindex="-1" autocomplete="country-name" aria-label="Country"></div>
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">Country</label><input class="form-input" type="text" value="India" readonly tabindex="-1" autocomplete="country-name" aria-label="Country"></div>
             <div class="form-group" style="margin-bottom:0"></div>
           </div>
 
           <div class="ck-section-title">💳 <strong style="margin-left:6px">Payment Method</strong></div>
           <div class="pay-methods pay-methods-compact">
             <!-- Online options: Cashfree and GoKwik sit side-by-side as one compact row -->
-            <button type="button" class="pay-method-compact selected" data-gateway="cashfree" aria-pressed="true" onclick="selPayGateway(this)">
+            <div class="pay-method-compact selected" data-gateway="cashfree" onclick="selPayGateway(this)">
               <span class="pmc-icon">💳</span>
-              <span class="pmc-info"><strong>Cashfree</strong><small>UPI · Cards · Net Banking · EMI</small></span>
+              <div class="pmc-info"><h4>Cashfree</h4><p>UPI · Cards · Net Banking · EMI</p></div>
               <span class="pmc-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="pay-method-compact" data-gateway="gokwik" aria-pressed="false" onclick="selPayGateway(this)">
+            </div>
+            <div class="pay-method-compact" data-gateway="gokwik" onclick="selPayGateway(this)">
               <span class="pmc-icon">🔒</span>
-              <span class="pmc-info"><strong>GoKwik</strong><small>GPay · PhonePe · UPI · Cards</small></span>
+              <div class="pmc-info"><h4>GoKwik</h4><p>GPay · PhonePe · UPI · Cards</p></div>
               <span class="pmc-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="pay-method-compact" data-gateway="cod" aria-pressed="false" onclick="selPayGateway(this)">
+            </div>
+            <div class="pay-method-compact" data-gateway="cod" onclick="selPayGateway(this)">
               <span class="pmc-icon">💵</span>
-              <span class="pmc-info"><strong>COD</strong><small>Pay when your order arrives</small></span>
+              <div class="pmc-info"><h4>COD</h4><p>Cash on Delivery · no extra charge</p></div>
               <span class="pmc-check" aria-hidden="true">✓</span>
-            </button>
+            </div>
           </div>
           <div style="text-align:center;font-size:.7rem;color:var(--gray);margin-top:8px">
             🔒 256-bit SSL · PCI DSS — pay via Cashfree or GoKwik, both secured
@@ -1931,6 +1944,7 @@
         <div class="cart-summary-box">
           <div class="ck-sum-head">
             <span>🛒 Order Summary</span>
+            <span class="ck-sum-badge">Free Delivery</span>
           </div>
           <div id="ckSummary"></div>
           <div class="ck-sum-trust">
@@ -3131,7 +3145,7 @@
   </div>
 </footer>
 
-<script defer src="/scripts/auth-core.min.js?v=20261209-storefront"></script>
+<script defer src="/scripts/auth-core.min.js?v=20261020-privacy"></script>
 
 <div id="stickyCart" style="position:fixed;bottom:0;left:0;right:0;z-index:920;display:none;align-items:center;gap:12px;padding:10px 14px;transform:translateY(100%);background:var(--paper);box-shadow:0 -1px 0 var(--edge),0 -10px 30px rgba(46,61,40,.10)">
   <div style="flex:1;min-width:0">
@@ -3692,7 +3706,7 @@ img.az-fade.az-in{opacity:1}
      ═══════════════════════════════════════════════════════════════ -->
 <script defer src="/scripts/store-templates.js?v=20261010-device-templates"></script>
 <link rel="stylesheet" href="/styles/store-responsive.css?v=20261203-desktop-checkout">
-<link rel="stylesheet" href="/styles/store-uiux-refinements.css?v=20261209-storefront">
+<link rel="stylesheet" href="/styles/store-uiux-refinements.css?v=20261203-uiux">
 <script defer src="/scripts/themes.js?v=20261010-device-templates"></script>
 
 <!-- ═════════ OZYLIX v10 STORE LOADER — style presets, combos & content edits ═════════ -->
