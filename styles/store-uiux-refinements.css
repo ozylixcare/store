@@ -547,3 +547,17 @@ html body:has(#sideCart.open, #page-cart.active, #page-checkout.active) :is(.toa
   }
   html body #siteFooter .footer-grid > :first-child { grid-column: 1 / -1; }
 }
+
+/* Use one scroll area when the drawer cannot fit the item list and totals. */
+@media (max-height: 520px) {
+  html body #sideCart {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html body #sideCart :is(.sc-body, .sc-foot) {
+    max-height: none;
+    overflow: visible;
+  }
+  html body #sideCart .sc-head { padding-block: 12px; }
+}
