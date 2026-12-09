@@ -15,9 +15,29 @@ function bnHydrateHeroSlide(track, index) {
     var slide = slides[j];
     var img = slide && slide.querySelector('img[data-src]');
     if (img && img.dataset.src) {
+      img.loading = 'eager';
       img.src = img.dataset.src;
       img.removeAttribute('data-src');
     }
+  });
+}
+
+// Reveal a campaign carousel only after it has an image or a playable frame.
+function bnRevealHeroWhenReady(wrap, track, go) {
+  wrap.classList.remove('is-media-ready');
+  var media = Array.from(track.querySelectorAll('.hero-banner-slide > :is(img, video)'));
+  media.forEach(function (element, index) {
+    function ready() {
+      if (!track.contains(element) || wrap.classList.contains('is-media-ready')) return;
+      go(index);
+      wrap.classList.add('is-media-ready');
+    }
+    element.addEventListener('error', function () {
+      if (!track.contains(element) || wrap.classList.contains('is-media-ready')) return;
+      bnHydrateHeroSlide(track, index + 1);
+    }, { once: true });
+    if (element.naturalWidth > 0 || element.readyState >= 2) ready();
+    else element.addEventListener(element.tagName === 'IMG' ? 'load' : 'loadeddata', ready, { once: true });
   });
 }
 
@@ -305,6 +325,7 @@ function bnMediaType(url) {
     wrap.classList.add('is-live');
     shIdx = 0;                                  // always open on the first slide
     shGo(0);
+    bnRevealHeroWhenReady(wrap, track, shGo);
 
     if (shSlides.length < 2) {                  // one slide needs no controls
       ['shPrev', 'shNext'].forEach(function (id) {
@@ -453,6 +474,7 @@ window.dismissOfferReminder = function () {
     wrap.classList.add('is-live');
     bnIdx = 0;                                  // always open on the first slide
     bnGo(0);
+    bnRevealHeroWhenReady(wrap, track, bnGo);
     bnClearHeader();
 
     if (bnSlides.length < 2) {                  // one slide needs no controls

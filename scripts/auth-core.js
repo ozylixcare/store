@@ -378,6 +378,7 @@ const OZYLIX_SUBSCRIPTIONS_ENABLED = false;
 window.OZYLIX_SUBSCRIPTIONS_ENABLED = OZYLIX_SUBSCRIPTIONS_ENABLED;
 
 function showPage(pg) {
+  if (pg === 'checkout' && !STORE.cart?.length) pg = 'cart';
   if (pg !== 'account') clearInterval(window._ordersRefreshTimer);
   // Recurring subscriptions are not active. Keep stale links and cached routes
   // from presenting an offer that the backend cannot fulfil.
@@ -1826,10 +1827,7 @@ function addToCartWithTier(productId, quantity) {
     });
   }
   STORE.save();
-  const packLabel = physicalPacks === 1
-    ? `1 pack (${tier.tabs} tabs)`
-    : `${physicalPacks} packs (${tier.tabs} tabs)`;
-  showToast(`${p.name} — ${packLabel} added to cart!`);
+  showToast(`${p.name} — ${tier.tabs}-tablet option added to cart.`, 'cart-feedback');
 
 }
 
@@ -1887,7 +1885,7 @@ function buildMediaGallery(p) {
   return '<div class="prod-images media-gallery">'
     + '<div class="gallery-main" id="galleryMain" ondblclick="openLightbox(_galleryIdx)">'
     + mainHtml
-    + (media.length > 1 ? '<button class="gallery-nav prev" onclick="event.stopPropagation();galleryStep(-1)">&#8249;</button><button class="gallery-nav next" onclick="event.stopPropagation();galleryStep(1)">&#8250;</button>' : '')
+    + (media.length > 1 ? '<button class="gallery-nav prev" type="button" aria-label="Previous product image" onclick="event.stopPropagation();galleryStep(-1)">&#8249;</button><button class="gallery-nav next" type="button" aria-label="Next product image" onclick="event.stopPropagation();galleryStep(1)">&#8250;</button>' : '')
     + '</div>'
     + '<div class="thumb-strip">' + thumbsHtml + '</div>'
     + '</div>';
@@ -1913,7 +1911,7 @@ function galleryGoto(i) {
   var navs = gm.querySelectorAll('.gallery-nav');
   gm.innerHTML = renderGalleryMain(_galleryMedia[i], i, _galleryMedia.length);
   if (_galleryMedia.length > 1) {
-    gm.innerHTML += '<button class="gallery-nav prev" onclick="event.stopPropagation();galleryStep(-1)">&#8249;</button><button class="gallery-nav next" onclick="event.stopPropagation();galleryStep(1)">&#8250;</button>';
+    gm.innerHTML += '<button class="gallery-nav prev" type="button" aria-label="Previous product image" onclick="event.stopPropagation();galleryStep(-1)">&#8249;</button><button class="gallery-nav next" type="button" aria-label="Next product image" onclick="event.stopPropagation();galleryStep(1)">&#8250;</button>';
     gm.querySelector('img') && (gm.querySelector('img').onclick = function(){ openLightbox(_galleryIdx); });
   }
   document.querySelectorAll('.thumb-strip .thumb').forEach(function(t,j){ t.classList.toggle('active', j===i); });
@@ -2147,7 +2145,7 @@ function renderCart() {
                   <span class="qty-num">${item.qty}</span>
                   <button class="qty-btn" onclick="updateCartQty(${item.id},${item.tierIdx !== undefined ? item.tierIdx : -1},${item.qty + 1})">+</button>
                 </div>
-                <button class="ci-remove" onclick="removeCartItem(${item.id},${item.tierIdx !== undefined ? item.tierIdx : -1})">🗑️</button>
+                <button class="ci-remove" type="button" aria-label="Remove item" onclick="removeCartItem(${item.id},${item.tierIdx !== undefined ? item.tierIdx : -1})">🗑️</button>
               </div>
             </div>`;
           }).join('')}
@@ -2439,8 +2437,8 @@ function renderCheckoutSummary() {
       </div>`;
     }).join('')}
     <hr style="border:none;border-top:1px solid var(--light-gray);margin:12px 0">
-    <div class="sum-row"><span>Product total</span><span>₹${sub.toLocaleString('en-IN')}</span></div>
-    ${tierOff > 0 ? `<div class="sum-row" style="color:var(--success)"><span>Pack / tier saving</span><span>-₹${tierOff.toLocaleString('en-IN')}</span></div>` : ''}
+    <div class="sum-row"><span>Products after pack pricing</span><span>₹${sub.toLocaleString('en-IN')}</span></div>
+    ${tierOff > 0 ? `<div class="sum-row" style="color:var(--success)"><span>Pack savings included</span><span>₹${tierOff.toLocaleString('en-IN')}</span></div>` : ''}
     ${mmOff > 0 ? `<div class="mm-line mm-unlocked">🎉 Mix &amp; Match bundle discount applied (−₹${mmOff.toLocaleString('en-IN')}) <small style="display:block;margin-top:3px">Any coupon is removed while this offer is active.</small></div>` : (mmUnits.length > 0 ? `<div class="mm-line">🎁 Add <strong>${mmNeed}</strong> more ${mmNeed === 1 ? 'item' : 'items'} — your Mix &amp; Match discount grows.</div>` : '')}
     ${disc > 0 ? `<div class="sum-row" style="color:var(--success)"><span>🏷️ Promo code ${activePromoCode?.code ? '('+activePromoCode.code+')' : ''}</span><span>-₹${disc.toLocaleString('en-IN')}</span></div>` : ''}
     ${vitaOff > 0 ? `<div class="sum-row" style="color:var(--fern-lo)"><span>💎 VitaPoints (${_vita.applied.toLocaleString('en-IN')})</span><span>-₹${vitaOff.toFixed(2)}</span></div>` : ''}
@@ -2454,8 +2452,7 @@ function renderCheckoutSummary() {
 // as slim tiles; the selection travels with the order so the saved row,
 // invoice and My Account all record the same method.
 function selPayGateway(el) {
-  document.querySelectorAll('.pay-method-compact').forEach(function (t) { t.classList.remove('selected'); });
-  el.classList.add('selected');
+  document.querySelectorAll('.pay-method-compact').forEach(function (t) { t.classList.toggle('selected', t === el); t.setAttribute('aria-pressed', String(t === el)); });
   const gw = el.getAttribute('data-gateway');
   const onlineBtn = document.getElementById('onlinePayBtn');
   const codBtn = document.getElementById('codBtn');
@@ -2870,7 +2867,7 @@ function bootApp() {
   // index.html that showPage() already pushes into the URL, but they were absent
   // here — so Back out of one of them restored nothing and left the customer on
   // a page whose URL no longer matched what they were looking at.
-  const _validPages = ['home','shop','blog','about','contact','faq','advisor','account','product','wishlist','cart','notifications','privacy','terms','shipping','refund','accessibility','download','vita-points','conduct','discount-policy'];
+  const _validPages = ['home','shop','blog','about','contact','faq','advisor','account','product','wishlist','cart','checkout','notifications','privacy','terms','shipping','refund','accessibility','download','vita-points','conduct','discount-policy'];
   // Legacy /b2b links now redirect to the Ozylix corporate B2B page
   if (_initPage === 'b2b') { window.location.href = 'https://www.ozylix.com/#/capabilities'; }
   if (_initPage && (_validPages.includes(_initPage) || _initPage === 'blog')) {
@@ -2911,7 +2908,9 @@ function bootApp() {
   window.addEventListener('popstate', function(e) {
     const state = e.state || {};
     const pathParts = window.location.pathname.replace(/^\//, '').split('/');
-    const pg = state.page || pathParts[0] || 'home';
+    const requestedPage = state.page || pathParts[0] || 'home';
+    const pg = requestedPage === 'checkout' && !STORE.cart?.length ? 'cart' : requestedPage;
+    if (pg !== requestedPage) history.replaceState({ page: pg }, '', '/cart');
     const slug = state.id ? null : pathParts[1];
     if (pg === 'product') {
       const prodId = state.id || (typeof findProductBySlug === 'function' && findProductBySlug(slug)?.id);
@@ -2923,6 +2922,8 @@ function bootApp() {
       if (el) {
         el.classList.add('active'); if(pg !== 'account') window.scrollTo({top:0}); currentPage = pg;
         if (pg === 'account' && typeof loadAccountPage === 'function') loadAccountPage({scroll:true});
+        if (pg === 'checkout') renderCheckoutSummary();
+        if (pg === 'cart') renderCart();
       }
       document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a.dataset.page === pg));
     }
@@ -5879,7 +5880,7 @@ function renderSideCart() {
             <button class="sc-qty-btn" onclick="scUpdateQty(${item.id}, ${item.qty + 1}, ${item.tierIdx ?? 'undefined'})">+</button>
           </div>
         </div>
-        <button class="sc-remove" onclick="STORE.removeFromCart(${item.id});renderSideCart()" title="Remove">🗑</button>
+        <button class="sc-remove" type="button" onclick="scUpdateQty(${item.id},0,${item.tierIdx === undefined ? 'undefined' : item.tierIdx})" aria-label="Remove item">🗑</button>
       </div>`;
   }).join('');
 
@@ -6514,7 +6515,9 @@ function initStickyCart(prod, preserveQuantity) {
   const sc = document.getElementById('stickyCart'), ab = document.getElementById('addCartBtn');
   if (!sc || !ab) return;
   stickyObserver = new IntersectionObserver(entries => {
-    if (!entries[0].isIntersecting && currentPage === 'product') {
+    const entry = entries[0];
+    const beforePurchase = entry.rootBounds && entry.boundingClientRect.top >= entry.rootBounds.bottom;
+    if (!entry.isIntersecting && !beforePurchase && currentPage === 'product') {
       sc.style.display = 'flex';
       requestAnimationFrame(() => { sc.style.transform = 'translateY(0)'; });
     } else {
@@ -7315,7 +7318,7 @@ function resetAccountSession() {
   window.__INVOICE_ORDERS = null;
   window.__appBackendOrderCount = 0;
   ['ordersList','invoicesList','returnsPanelBody','vitaPanelBody','trackResult'].forEach(id => { const el=document.getElementById(id); if(el) el.replaceChildren(); });
-  document.querySelectorAll('#page-account input, #page-checkout input').forEach(el => { if(!['checkbox','radio','hidden'].includes(el.type)) el.value=''; });
+  document.querySelectorAll('#page-account input, #page-checkout input').forEach(el => { if(el.id !== 'ckCountry' && !['checkbox','radio','hidden'].includes(el.type)) el.value=''; });
   ['accName','accEmail','awName','awEmail'].forEach(id => {const el=document.getElementById(id);if(el)el.textContent='';});
   ['awOrders','awPoints','awSaved','accOrdersCount','accVitaCount'].forEach(id => {const el=document.getElementById(id);if(el)el.textContent='—';});
   ['asc_orders','asc_last_order','asc_users','asc_subs','asc_token'].forEach(key => localStorage.removeItem(key));

@@ -3,7 +3,7 @@
   'use strict';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const admin=document.body.classList.contains('admin-motion-ready') || !!document.getElementById('sidebar');
-  const controls='button,a.btn,a.btn-primary,a.btn-outline,a.shader-btn-primary,a.shader-btn-ghost,a.nav-cta,a.promo-card-cta,a[class*="btn"],[role="button"]';
+  const controls='button,a.btn,a.btn-primary,a.btn-outline,a.shader-btn-primary,a.shader-btn-ghost,a.nav-cta,a.promo-card-cta,a[class*="btn"]';
   const running=new Set();
   function off(){return reduced.matches || document.body.classList.contains('admin-motion-reduced');}
   function decorate(root){
@@ -34,12 +34,19 @@
   function stop(){running.forEach(a=>a.cancel());running.clear();}
   function play(el,frames,options){if(off())return;const a=el.animate(frames,options);running.add(a);a.finished.catch(()=>{}).finally(()=>running.delete(a));}
   if(!admin){
+    const footer = document.getElementById('siteFooter');
+    const newsletter = footer?.querySelector('.footer-nl');
+    if (newsletter) {
+      new IntersectionObserver(([entry]) => {
+        document.body.classList.toggle('oz-newsletter-in-view', entry.isIntersecting);
+      }, { rootMargin: '0px 0px -72px 0px' }).observe(newsletter);
+    }
     let active=null;
     function enter(){
       const page=document.querySelector('.page.active,[id^="page-"].active');
       if(!page || page===active)return;
       active=page;stop();
-      play(page,[{opacity:.4,clipPath:'inset(0 0 12px 0)'},{opacity:1,clipPath:'inset(0)'}],{duration:430,easing:'cubic-bezier(.22,1,.36,1)'});
+      play(page,[{opacity:.86},{opacity:1}],{duration:180,easing:'cubic-bezier(.22,1,.36,1)'});
       page.querySelectorAll('h1,.section-title').forEach((el,i)=>{if(i<4)play(el,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:550,delay:i*70,easing:'cubic-bezier(.22,1,.36,1)'});});
     }
     new MutationObserver(enter).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
