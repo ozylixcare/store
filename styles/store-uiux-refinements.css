@@ -142,3 +142,408 @@ html body :is(.btn-outline, .btn-secondary) { border-color: var(--ui-line); }
     scroll-behavior: auto !important;
   }
 }
+
+/* Storefront palette and reusable surface roles. */
+html body {
+  --ui-bg: #f8f6f3;
+  --ui-surface: #fffdfa;
+  --ui-soft: #efe8e2;
+  --ui-line: #e6ded7;
+  --ui-ink: #241d20;
+  --ui-muted: #62555b;
+  --ui-accent: #842437;
+  --ui-radius: clamp(16px, 2vw, 26px);
+  --ui-depth: 0 2px 4px #33211b06, 0 12px 28px -20px #33211b42;
+  --ui-ease: cubic-bezier(.2,.7,.25,1);
+}
+
+html body :is(.page-header, .shop-header) h1,
+html body #shopTitle {
+  font-size: clamp(2rem, 5vw, 3.4rem) !important;
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.07;
+}
+
+html body :is(.section-title, .faq-topic h2) {
+  font-weight: 620;
+  letter-spacing: -.032em;
+}
+html body :is(.section-subtitle, .page-header p, .footer-tag, .footer-parent) {
+  color: var(--ui-muted);
+}
+
+html body :is(.product-card, .cat-card, .cat-card-sm, .promo-card, .blog-card,
+  .contact-card, .filter-box, .cart-items-box, .cart-summary-box, .checkout-form,
+  .ck-section, .auth-box, .faq-detail) {
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-depth);
+}
+
+html body :is(.navbar, .app-topbar, .app-bottom-nav) {
+  background: color-mix(in srgb, var(--paper-hi, white) 92%, transparent);
+  border-color: var(--ui-line);
+  box-shadow: 0 4px 16px #33211b0b;
+}
+html body :is(.nav-icon-btn, .app-topbar-btn) {
+  box-shadow: none;
+  border-color: transparent;
+  background: transparent;
+}
+html body :is(.nav-icon-btn, .app-topbar-btn):hover { background: var(--ui-soft); }
+html body .nav-links a { padding-block: 12px; }
+
+html body #page-home #shaderHero.shader-hero {
+  order: -2;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: clamp(8px, 2vw, 28px);
+  width: min(calc(100% - 2 * var(--gutter)), 1240px);
+  min-height: clamp(330px, 36vw, 505px) !important;
+  margin: clamp(12px, 2vw, 28px) auto 0;
+  padding: clamp(32px, 5vw, 76px) !important;
+  overflow: hidden;
+  border: 1px solid #f5eae2;
+  border-radius: clamp(24px, 3vw, 40px);
+  background: radial-gradient(ellipse at 83% 68%, #ead3bf, transparent 54%), #fbf3e9;
+  box-shadow: inset 0 1px white, 0 20px 40px -30px #563d36a8;
+  color: #241d20;
+}
+html body #page-home #shaderHero :is(canvas, .shader-hero-veil) { display: none; }
+html body #page-home #shaderHero .shader-hero-inner {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+html body #page-home #shaderHero .shader-badge {
+  color: #624d44;
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .09em;
+  margin-bottom: 16px;
+}
+html body #page-home #shaderHero .shader-badge-line { display: none; }
+html body #page-home #shaderHero .shader-headline {
+  font-size: clamp(2.35rem, 5vw, 5.15rem);
+  font-weight: 680;
+  letter-spacing: -.065em;
+  line-height: 1.01;
+  color: inherit;
+  margin: 0 0 18px;
+}
+html body #page-home #shaderHero .shader-headline span { color: #842437; }
+html body #page-home #shaderHero .shader-sub {
+  display: block;
+  max-width: 41ch;
+  color: #52423b;
+  font-size: clamp(.95rem, 1.45vw, 1.1rem);
+  margin: 0 0 22px;
+}
+html body #page-home #shaderHero .shader-cta-row { justify-content: flex-start; }
+html body #page-home #shaderHero .shader-btn-primary {
+  min-height: 48px;
+  padding-inline: 24px;
+  background: #842437 !important;
+  color: white !important;
+  box-shadow: inset 0 1px #ffffff32, 0 7px 18px #84243728;
+  font-size: .93rem;
+}
+.wellness-hero-art {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-self: center;
+  width: min(100%, 460px);
+  aspect-ratio: 1.2;
+}
+.wellness-hero-art::before {
+  content: '';
+  position: absolute;
+  inset: 6% 13% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 25%, #fffaf2, #eddbca 67%, #e5cbb6);
+  box-shadow: inset 1px 2px 3px #fff9, 14px 18px 38px -20px #73524189;
+}
+.wellness-hero-art img {
+  position: relative;
+  width: 140%;
+  max-width: none;
+  margin-left: -20%;
+  filter: drop-shadow(10px 13px 11px #422b292e);
+}
+.wellness-hero-art img:first-of-type { transform: translate(17%, 4%) rotate(-15deg); }
+.wellness-hero-art img:nth-of-type(2) { z-index: 1; transform: translateY(-7%) scale(1.16); }
+.wellness-hero-art img:last-of-type { transform: translate(-17%, 4%) rotate(15deg); }
+
+html body #page-home > #heroBanner:not(:has(.hero-banner-slide)) { display: none !important; }
+html body #page-home > #heroBanner { order: -1; }
+html body button.hero-banner-arrow {
+  width: 44px;
+  height: 44px;
+  top: 50%;
+  translate: 0 -50%;
+  transform: none;
+}
+html body button.hero-banner-next { inset-inline: auto 12px; }
+html body button.hero-banner-prev { inset-inline: 12px auto; }
+html body .hero-banner-arrow:active { transform: scale(.96); }
+
+html body #page-home > .promise-section {
+  width: min(calc(100% - 2 * var(--gutter)), 1240px);
+}
+html body #page-home .vita-micro { color: white; }
+html body #page-home .vita-micro b { color: white; }
+
+html body #page-shop .oz-search-panel {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px !important;
+  padding: clamp(12px, 2vw, 18px) !important;
+  border-color: var(--ui-line) !important;
+  background: var(--ui-surface) !important;
+  border-radius: var(--ui-radius) !important;
+}
+html body #page-shop .oz-search-panel > div { min-width: 0 !important; }
+html body #page-shop #shopSearch { min-width: 0; width: 100%; }
+html body #page-shop :is(.cpill, .filter-clear, .filter-toggle) { min-height: 44px; }
+html body #page-shop #shopSearchHint { color: var(--ui-muted) !important; }
+
+html body .product-card :is(.btn-buynow, .btn-qadd, .btn-wishlist) { min-height: 44px; }
+html body .product-card .p-name { color: var(--ui-ink); font-weight: 650; }
+html body .product-card .p-info { min-width: 0; }
+html body .product-card .p-price { font-variant-numeric: tabular-nums; }
+html body :is(.product-tab, .faq-detail summary, .footer-col summary, .sec-head-link) {
+  min-height: 44px;
+}
+html body .footer-col a,
+html body .footer-tag,
+html body .footer-parent { font-size: .88rem; }
+html body .footer-col a { line-height: 1.5; padding-block: 5px; }
+
+html body #ozPrivacyDialog {
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 32px), 492px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(18px, 4vw, 30px);
+  border-color: var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  box-shadow: 0 20px 72px #241d2040;
+}
+html body #ozPrivacyDialog h2 { font-size: 1.45rem; font-weight: 650; }
+html body #ozPrivacyDialog :is(p, label) { font-size: .94rem; color: var(--ui-ink); }
+html body #ozPrivacyDialog label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+html body #ozPrivacyDialog input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ui-accent);
+}
+html body #ozPrivacyDialog .oz-privacy-actions { gap: 8px; margin-top: 20px; }
+html body #ozPrivacyDialog .oz-privacy-actions button { min-height: 44px; flex: 1 1 auto; }
+html body #ozPrivacyDialog::backdrop { background: #241d2063; }
+
+@media (max-width: 700px) {
+  html body #page-home #shaderHero.shader-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 24px 20px 12px !important;
+  }
+  html body #page-home #shaderHero .shader-headline { font-size: clamp(2rem, 8vw, 3.1rem); }
+  html body #page-home #shaderHero .shader-badge { margin-bottom: 12px; }
+  html body #page-home #shaderHero .shader-sub { margin-bottom: 16px; }
+  .wellness-hero-art { width: min(72%, 240px); aspect-ratio: 1.55; }
+  html body #page-shop :is(.cat-pills, .products-grid) { gap: 10px; }
+  html body .product-card .p-name { font-size: .875rem; }
+  html body .app-bottom-nav .app-nav-label { font-size: .6875rem; }
+  html body #page-about .about-hero-grid { gap: 30px !important; }
+}
+@media (max-width: 360px) {
+  html body #page-home #shaderHero.shader-hero { padding-inline: 16px !important; }
+  html body #page-shop .oz-search-panel .btn-outline { padding-inline: 12px !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body #page-home #shaderHero .wellness-hero-art {
+    animation: wellness-hero-arrive .55s var(--ui-ease) both;
+  }
+  @keyframes wellness-hero-arrive {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html body :is(.navbar, .app-topbar, .app-bottom-nav) { background: var(--paper-hi, white); }
+}
+html body :is(#heroBanner, #shopHero):not(.is-media-ready) { display: none !important; }
+html body #page-shop #shopHero {
+  order: 5;
+  max-width: 860px;
+  align-self: center;
+  margin: 28px auto;
+}
+html body :is(.gallery-nav, .lb-nav) {
+  width: 44px;
+  height: 44px;
+  background: #fffdfa;
+  color: #30262b;
+  border: 1px solid #ded4cb;
+}
+html body .hero-banner-dots { bottom: 2px; gap: 0; }
+html body button.hero-banner-dot,
+html body button.hero-banner-dot.active {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+html body button.hero-banner-dot::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #30262b66;
+}
+html body button.hero-banner-dot.active::before { width: 15px; background: #842437; }
+
+/* Keep long-form information readable and visually aligned with support pages. */
+html body :is(#page-privacy, #page-terms, #page-shipping, #page-refund,
+  #page-vita-points, #page-conduct, #page-discount-policy) > .section > .container {
+  width: min(calc(100% - 2 * var(--gutter)), 760px);
+  padding: clamp(18px, 4vw, 42px);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-depth);
+  font-size: 1rem !important;
+  overflow-wrap: anywhere;
+}
+html body :is(#page-privacy, #page-terms, #page-shipping, #page-refund,
+  #page-vita-points, #page-conduct, #page-discount-policy) .section :is(h2, h3) {
+  margin-block: 1.3em .35em;
+  color: var(--ui-ink);
+  font-weight: 650;
+  letter-spacing: -.018em;
+  line-height: 1.25;
+}
+html body :is(#page-privacy, #page-terms, #page-shipping, #page-refund,
+  #page-vita-points, #page-conduct, #page-discount-policy) .section :is(h2, h3):first-child {
+  margin-top: 0;
+}
+html body :is(#page-privacy, #page-terms, #page-shipping, #page-refund,
+  #page-vita-points, #page-conduct, #page-discount-policy) .section ul {
+  padding-inline-start: 1.25em;
+  list-style: disc;
+}
+html body #page-privacy .section .btn-secondary { margin-top: 14px; }
+html body #page-privacy .section :is(th, td) { padding: .65rem .75rem; text-align: start; }
+html body #page-privacy .section th { background: var(--ui-soft); }
+html body #page-privacy .section td { border-bottom: 1px solid var(--ui-line); }
+html body .blog-reader .br-close {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  box-shadow: var(--ui-depth);
+}
+
+/* Shopping states share the same readable geometry as informational pages. */
+html body #page-product .gallery-main {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+}
+html body #page-checkout .checkout-title {
+  margin-block: 5px 8px;
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  font-weight: 680;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+html body #page-checkout .ck-header-steps { flex-wrap: wrap; }
+html body #page-checkout #ckSignInLink {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-accent);
+  font-weight: 650;
+}
+html body #page-checkout .pay-method-compact {
+  min-width: 0;
+  min-height: 62px;
+  text-align: start;
+  color: var(--ui-ink);
+}
+html body #page-checkout .pmc-info { min-width: 0; }
+html body #page-checkout .pmc-info :is(strong, small) { display: block; }
+html body #page-checkout .pmc-info small { color: var(--ui-muted); line-height: 1.35; }
+html body #page-checkout .pay-method-compact[aria-pressed="true"] {
+  border-color: var(--ui-accent);
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+html body #page-checkout :is(.promo-apply-btn, .sa-use-btn) { min-height: 44px; }
+html body #page-account :is(.account-panel, .order-card, .account-invoice-card) {
+  background-color: var(--ui-surface);
+  border-color: var(--ui-line);
+  box-shadow: var(--ui-depth);
+}
+html body #page-account :is(.account-nav-item, .account-section-toggle, .order-actions button) {
+  min-height: 44px;
+}
+html body.oz-newsletter-in-view .vita-help-fab:not(:focus-within):not(:has([aria-expanded="true"])) {
+  visibility: hidden;
+}
+@media (max-width: 600px) {
+  html body #page-checkout .pay-methods-compact { grid-template-columns: minmax(0, 1fr); }
+  html body #page-checkout :is(.checkout-form, .cart-summary-box) { padding: 16px; }
+  html body #page-checkout .ck-loc-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html body #page-checkout .ck-loc-row .form-group:has(#ckPinInput) { grid-column: 1 / -1; }
+}
+
+html body :is(.ci-remove, .sc-remove) {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ui-accent);
+  box-shadow: none;
+}
+html body .toast.cart-feedback {
+  width: max-content;
+  max-width: min(90vw, 520px);
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-depth);
+}
+html body:has(#sideCart.open, #page-cart.active, #page-checkout.active) :is(.toast.cart-feedback, #ptsToast) {
+  visibility: hidden;
+}
+@media (max-width: 1024px) {
+  html body .toast.cart-feedback { bottom: calc(var(--store-tab-height) + 12px); }
+}
+
+/* Landscape phones and narrow tablets have room for two footer columns. */
+@media (min-width: 701px) and (max-width: 850px) {
+  html body #siteFooter .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body #siteFooter .footer-grid > :first-child { grid-column: 1 / -1; }
+}
