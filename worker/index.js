@@ -43,7 +43,6 @@ const SPA_ROUTES = new Set([
   // else — was a URL this Worker answered with a hard 404. The page rendered
   // fine right up until the moment anyone reloaded it.
   '/cart',
-  '/checkout',
   '/notifications',
   '/privacy',
   '/terms',
