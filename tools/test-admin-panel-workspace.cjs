@@ -129,6 +129,10 @@ const products = [{id:'1',name:'QA Product',category:'Vitamins',stock:30},{id:'2
       }
     }
     await page.evaluate(() => showPage('orders')); await page.waitForTimeout(150);
+    const layoutToggle = orderPage.getByRole('button',{name:'Customize layout',exact:true});
+    assert.equal(await layoutToggle.getAttribute('aria-expanded'),'false');
+    await layoutToggle.click();
+    assert.equal(await layoutToggle.getAttribute('aria-expanded'),'true');
     await orderPage.getByRole('button',{name:'Arrange page',exact:true}).click();
     await orderPage.locator('.aw-card').first().getByRole('button',{name:'Move later',exact:true}).click();
     await page.emulateMedia({reducedMotion:'reduce'});

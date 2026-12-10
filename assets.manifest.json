@@ -2,7 +2,7 @@
   "scripts/account-page.js": "6ab6855a37dd0a95",
   "scripts/admin-api.js": "e96131afba0cf5cc",
   "scripts/admin-audit.js": "e9a2c1da49f37df8",
-  "scripts/admin-core.js": "36a57d0850e4507b",
+  "scripts/admin-core.js": "e135be04a70af43b",
   "scripts/admin-media-workspace.js": "f6c0efc857efab62",
   "scripts/admin-ui.js": "765a80dfe3513882",
   "scripts/auth-core.js": "0dc0767bf559af33",
