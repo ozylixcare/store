@@ -75,28 +75,21 @@ fbq('track', 'PageView');
       color: #F4FEFB; margin-bottom: 12px;
     }
     p { font-size: .94rem; line-height: 1.66; color: #789C9E; margin: 0 auto 30px; max-width: 42ch; }
-    .btn {
+    /* Match the storefront actions without requesting an offline stylesheet. */
+    .btn, .links a {
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-      padding: 15px 30px; border-radius: 999px; border: none; cursor: pointer;
-      font-family: inherit; font-size: .92rem; font-weight: 800; color: #032A25; text-decoration: none;
-      background: linear-gradient(178deg, #4CF5DA, #17E0C0 45%, #0FA189);
-      box-shadow: 0 6px 20px rgba(23,224,192,.28), inset 0 1px 0 rgba(255,255,255,.4);
-      transition: transform .32s cubic-bezier(.34,1.48,.5,1), filter .32s ease;
+      min-height: 44px; padding: 8px 18px; border-radius: 14px;
+      border: 1px solid #8e2333; color: #fff; background: #8e2333;
+      font: inherit; font-size: .9rem; font-weight: 650; line-height: 1.25;
+      cursor: pointer; text-decoration: none; box-shadow: 0 2px 5px #41202b16;
     }
-    .btn:hover { transform: translateY(-3px); filter: brightness(1.06); }
-    .btn.alt {
-      color: #04231F;
-      background: linear-gradient(168deg, #5AE9A0, #159E62);
-      box-shadow: 0 6px 20px rgba(21,158,98,.3), inset 0 1px 0 rgba(255,255,255,.35);
-    }
+    .btn.alt, .links a { background: #fffdfa; border-color: #a78f94; color: #8e2333; }
     .links { margin-top: 26px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .links a {
-      padding: 9px 18px; border-radius: 999px; text-decoration: none;
-      font-size: .82rem; font-weight: 700; color: #A8C8C7;
-      background: rgba(255,255,255,.055); border: 1px solid rgba(163,208,206,.16);
-      transition: background .2s ease, color .2s ease, transform .2s ease;
+    .btn:focus-visible, .links a:focus-visible { outline: 2px solid #fffdfa; outline-offset: 3px; }
+    @media (hover: hover) {
+      .btn:hover { background: #762031; }
+      .btn.alt:hover, .links a:hover { background: #f7ebed; }
     }
-    .links a:hover { background: rgba(23,224,192,.18); color: #F4FEFB; transform: translateY(-2px); }
     @media (prefers-reduced-motion: reduce) { .bubble { display: none } * { animation: none !important } }
   </style>
   <script>
