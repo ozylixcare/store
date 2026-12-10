@@ -162,7 +162,12 @@ body :is(.modal,.prod-drawer) :is(button,input,select,textarea):focus-visible,
 @media (max-width:500px) {
   #app #page-calendar .cal-grid { gap:3px; }
   #app #page-calendar .cal-cell { padding:4px 2px; }
-  #app #page-calendar .cal-evt { white-space:normal; }
+  #app #page-calendar .cal-evt { padding-inline:2px; }
+  #app #page-calendar .cal-evt.order {
+    white-space:normal;
+    overflow-wrap:normal;
+    text-align:center;
+  }
 }
 @media (min-width:821px) {
   body #calEventModal .modal { max-width:680px!important; }
