@@ -94,6 +94,10 @@ const products = [{id:'1',name:'QA Product',category:'Vitamins',stock:30},{id:'2
       assert.ok(Math.abs(canvas.pixels-canvas.css*canvas.ratio)<=1,'chart resizes sharply at '+width);
       if ([1440,768,390].includes(width)) { await page.evaluate(() => {window.scrollTo(0,0);document.querySelector('.main').scrollTop=0;}); await page.screenshot({path:path.join(outDir,width+'.png'),fullPage:width===390}); }
     }
+    const layoutToggle = page.getByRole('button',{name:'Customize layout',exact:true});
+    assert.equal(await layoutToggle.getAttribute('aria-expanded'),'false');
+    await layoutToggle.click();
+    assert.equal(await layoutToggle.getAttribute('aria-expanded'),'true');
     await page.getByRole('button',{name:'Arrange widgets',exact:true}).click();
     const mobileOrder = await page.locator('.dw-grid > .dw-widget').evaluateAll(cards => cards.map(c => c.dataset.widget));
     await page.locator('.dw-widget').first().getByRole('button',{name:'Move later',exact:true}).click();

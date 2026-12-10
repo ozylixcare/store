@@ -122,11 +122,14 @@ const products = [{id:'1',name:'QA Product',category:'Vitamins',stock:30},{id:'2
       if([1440,390].includes(width)) { await page.evaluate(() => showPage('orders')); await page.waitForTimeout(250); await page.screenshot({path:path.join(out,'orders-'+width+'.png')}); }
     }
     await page.evaluate(() => showPage('orders')); await page.waitForTimeout(150);
+    await orderPage.getByRole('button',{name:'Customize layout',exact:true}).click();
     await orderPage.getByRole('button',{name:'Manage cards',exact:true}).click();
     assert.ok(await page.getByRole('dialog').isVisible(),'mobile card manager opens');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth+1),'mobile dialog fits');
     await page.getByRole('dialog').press('Escape');
-    await page.evaluate(() => showPage('dashboard')); await dashboard.getByRole('button',{name:'Reset layout',exact:true}).click(); await page.waitForTimeout(150);
+    await page.evaluate(() => showPage('dashboard'));
+    await dashboard.getByRole('button',{name:'Customize layout',exact:true}).click();
+    await dashboard.getByRole('button',{name:'Reset layout',exact:true}).click(); await page.waitForTimeout(150);
     assert.equal(await revenue.evaluate(el => el.style.getPropertyValue('--cs-free-width')),'','reset clears custom size');
     assert.deepEqual(errors,[]); assert.equal(writes,0,'card preferences cause no server writes');
     console.log('PASS: exact sizes beyond old limits, continuous pointer and one-pixel keyboard resizing, cancellation, hide/restore, saved customization, safe notes, adding/deleting/reordering personal cards, live filtered KPIs, all 30 pages at 360–1920px, mobile dialogs, reset and zero server writes');

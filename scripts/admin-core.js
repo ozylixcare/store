@@ -7088,7 +7088,7 @@ async function loadAITeamSnapshot() {
   try {
     const r = await fetch(`${API}/api/owner/ai/snapshot`, { headers: { 'Authorization': 'Bearer ' + authToken } });
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+    if (!r.ok || d?.totalOrders == null) throw new Error('Snapshot unavailable');
     const fmtINR = v => '₹' + (Math.round(v) || 0).toLocaleString('en-IN');
     const items = [
       { label: 'Total Revenue', value: fmtINR(d.totalRevenue), icon: '💰' },
@@ -7104,11 +7104,11 @@ async function loadAITeamSnapshot() {
       <div class="kpi" style="padding:10px;">
         <span class="kpi-ico">${it.icon}</span>
         <div class="kpi-label" style="margin-top:4px;">${it.label}</div>
-        <div class="kpi-val" style="font-size:1.05rem;">${it.value}</div>
+        <div class="kpi-val" style="font-size:1.05rem;">${esc(it.value ?? '—')}</div>
       </div>`).join('');
     box.dataset.filled = '1';
   } catch (e) {
-    box.innerHTML = `<div style="color:var(--text3);font-size:0.8rem;grid-column:1/-1;text-align:center;padding:10px;">Snapshot unavailable (${e.message}) — ask an agent instead.</div>`;
+    box.innerHTML = `<div style="color:var(--text3);font-size:0.8rem;grid-column:1/-1;text-align:center;padding:10px;">Snapshot unavailable. Select Refresh to try again.</div>`;
   }
 }
 

@@ -185,7 +185,7 @@
   <link rel="stylesheet" href="styles/admin-mobile-fix.css?v=20260930-2">
   <link rel="stylesheet" href="styles/admin-bento.css?v=20261008-3">
   <link rel="stylesheet" href="styles/admin-workspace.css?v=20261014-scroll">
-  <link rel="stylesheet" href="styles/admin-panel-workspace.css?v=20261014-tables">
+  <link rel="stylesheet" href="styles/admin-panel-workspace.css?v=20261210-admin-ui">
   <link rel="stylesheet" href="styles/admin-card-studio.css?v=20261014-packed">
 <link rel="stylesheet" href="styles/liquid-buttons.css?v=20261022-glass-neo">
 <style>
@@ -214,7 +214,7 @@
      so sitting here still guarantees window.supabase exists before
      admin-core.js executes. -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" integrity="sha384-/E7xfJz9bbCsrwJAbrt9CO5JB1REPVQjuSrQT4Cpz2BQBocDVsGLB2/VMAEzYaf+" crossorigin="anonymous"></script>
-<script defer src="scripts/admin-core.min.js?v=20261017-media-1"></script>
+<script defer src="scripts/admin-core.min.js?v=20261210-admin-ui"></script>
 <script defer src="scripts/admin-api.min.js?v=20261013-engine-completion"></script>
 <script defer src="scripts/store-templates.js?v=20261010-device-templates"></script>
 <script defer src="scripts/admin-ui.min.js?v=20261014-2"></script>
@@ -223,7 +223,7 @@
 <script defer src="scripts/admin-bento.js?v=20261008-behaviour"></script>
 <script defer src="scripts/admin-workspace.js?v=20261014-1"></script>
 <script defer src="scripts/admin-panel-workspace.js?v=20261014-2"></script>
-<script defer src="scripts/admin-card-studio.js?v=20261014-packed"></script>
+<script defer src="scripts/admin-card-studio.js?v=20261210-admin-ui"></script>
 
 
 <!-- ══════════════ LOGIN ══════════════ -->
@@ -1072,11 +1072,11 @@
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;">
         <div id="homeThumbPreview" style="width:112px;height:112px;border:1px dashed var(--edge);border-radius:14px;background:var(--sub-1);display:grid;place-items:center;overflow:hidden;color:var(--text3);font-size:0.7rem;text-align:center;">No thumbnail</div>
         <div style="display:flex;flex-direction:column;gap:7px;">
-          <button class="btn-secondary" type="button" onclick="triggerHomeThumbnailUpload()">Upload homepage image / video</button>
-          <button class="btn-secondary" type="button" onclick="toggleHomeThumbnailSelector()">Choose from Media Gallery</button>
-          <button class="btn-primary" type="button" id="saveHomeThumbBtn" onclick="saveHomeThumbnail()" style="display:none;">Save Homepage Media</button>
+          <button class="btn btn-secondary" type="button" onclick="triggerHomeThumbnailUpload()">Upload homepage image / video</button>
+          <button class="btn btn-secondary" type="button" onclick="toggleHomeThumbnailSelector()">Choose from Media Gallery</button>
+          <button class="btn btn-primary" type="button" id="saveHomeThumbBtn" onclick="saveHomeThumbnail()" style="display:none;">Save Homepage Media</button>
           <div id="homeThumbSaveStatus" style="font-size:0.7rem;color:var(--text3);">No homepage thumbnail saved</div>
-          <button class="btn-secondary" type="button" id="clearHomeThumbBtn" onclick="clearHomeThumbnail()" style="display:none;">Remove thumbnail</button>
+          <button class="btn btn-secondary" type="button" id="clearHomeThumbBtn" onclick="clearHomeThumbnail()" style="display:none;">Remove thumbnail</button>
           <div style="font-size:0.68rem;color:var(--text3);max-width:260px;line-height:1.45;">Used only by homepage Featured and New Arrivals cards. Images and short videos are supported; it does not change the Shop gallery or product-detail images.</div>
         </div>
       </div>
@@ -2087,9 +2087,9 @@
     </div>
   </div>
   <div class="card" style="margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <div class="cal-month-header">
       <div class="card-title" id="calMonthLabel" style="font-family:var(--display);font-size:1.05rem;">—</div>
-      <div style="display:flex;gap:10px;font-size:0.72rem;color:var(--text3);">
+      <div class="cal-month-legend">
         <span><span class="badge-dot" style="background:#60a5fa;display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;"></span>Delivery</span>
         <span><span class="badge-dot" style="background:var(--gold-text);display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;"></span>Manufacturing</span>
         <span><span class="badge-dot" style="background:var(--green-text);display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;"></span>Reminder</span>
