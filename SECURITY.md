@@ -1,21 +1,15 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Reporting a vulnerability
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Please report security issues privately using the contact listed in
+https://www.ozylix.com/.well-known/security.txt. Do not open a public issue or
+pull request for a vulnerability.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Include the affected URL or file, steps to reproduce, and the impact you
+observed. Do not access, change or delete other customers' data, and do not
+run load or denial-of-service tests against the live site.
 
-## Reporting a Vulnerability
+## Supported versions
 
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Only the currently deployed storefront (the `main` branch) receives fixes.

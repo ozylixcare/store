@@ -65,6 +65,17 @@ try {
   const robots = await (await storefront.fetch(new Request('https://www.ozylix.com/robots.txt'), { ASSETS: { fetch: () => new Response('') } }, {})).text();
   assert.ok(!robots.includes('ops-console'), 'robots.txt hides the admin path');
 
+  // 3b. A configured admin entry path replaces the public default and is not
+  // revealed by redirects from guessable paths.
+  const adminAssets = { fetch: async input => new Response(new URL(input.url || input).pathname === '/admin.html' ? '<html>admin</html>' : 'nf', { status: new URL(input.url || input).pathname === '/admin.html' ? 200 : 404, headers: { 'Content-Type': 'text/html' } }) };
+  const privateEnv = { ASSETS: adminAssets, ADMIN_ENTRY_PATH: '/ops-test-1234567890.html' };
+  assert.equal((await storefront.fetch(new Request('https://back.ozylix.com/ops-test-1234567890.html'), privateEnv, {})).status, 200);
+  assert.equal((await storefront.fetch(new Request('https://back.ozylix.com/ops-console-8f3d2c.html'), privateEnv, {})).status, 404);
+  const guess = await storefront.fetch(new Request('https://back.ozylix.com/admin'), privateEnv, {});
+  assert.equal(guess.status, 404); assert.equal(guess.headers.get('Location'), null);
+  const legacy = await storefront.fetch(new Request('https://back.ozylix.com/admin'), { ASSETS: adminAssets }, {});
+  assert.equal(legacy.status, 302, 'unchanged behaviour until the variable is set');
+
   // 4. Public headers: isolation headers present, no blanket CDN script hosts.
   const page = await storefront.fetch(new Request('https://www.ozylix.com/shop'), { ASSETS: { fetch: () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } }) } }, {});
   assert.equal(page.headers.get('Cross-Origin-Opener-Policy'), 'same-origin-allow-popups');
