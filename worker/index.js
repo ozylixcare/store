@@ -82,6 +82,13 @@ const ADMIN_HOST = 'back.ozylix.com';
 // for authentication; it reduces automated discovery and brute-force noise.
 const ADMIN_SECRET_PATH = '/ops-console-8f3d2c.html';
 const ADMIN_ENTRY = new Set([ADMIN_SECRET_PATH]);
+// This repository is public, so the default path above is not a secret. Set
+// the ADMIN_ENTRY_PATH Worker variable (e.g. /ops-<random>.html) and the
+// admin panel answers only there; the default path then returns 404.
+function adminEntryPath(env) {
+  const configured = env && typeof env.ADMIN_ENTRY_PATH === 'string' ? env.ADMIN_ENTRY_PATH.trim() : '';
+  return /^\/[A-Za-z0-9._-]{12,128}$/.test(configured) ? configured : ADMIN_SECRET_PATH;
+}
 const ADMIN_LEGACY_PATHS = new Set(['/','/admin','/admin/','/admin.html']);
 const PUBLIC_LEGACY_ADMIN_PATHS = new Set(['/admin','/admin/','/admin.html']);
 const ADMIN_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://accounts.google.com https://cdnjs.cloudflare.com https://sdk.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co https://i.ibb.co https://ozylix.imgbb.com https://images.unsplash.com; media-src 'self' blob: https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co; connect-src 'self' https://backend-s7ih.onrender.com https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co https://accounts.google.com https://www.googleapis.com https://analytics.google.com https://sdk.cashfree.com; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
@@ -118,7 +125,7 @@ async function serveAdmin(request, env, url) {
     return new Response(response.body,{status:response.status,headers});
   }
 
-  if (ADMIN_ENTRY.has(path)) {
+  if (path === adminEntryPath(env)) {
     const page = await env.ASSETS.fetch(new URL('/admin.html', url));
     return noIndex(new Response(page.body, { status: 200, headers: page.headers }));
   }
@@ -327,7 +334,10 @@ export default {
       const adminPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
       if (url.searchParams.get('storePreview') === '1' && (adminPath === '/' || isSpaPath(adminPath))) return serveAdmin(request,env,url);
       if (ADMIN_LEGACY_PATHS.has(adminPath)) {
-        const target = new URL(ADMIN_SECRET_PATH, url);
+        // With a private entry path configured, guessable paths must not
+        // redirect to it, or the redirect itself would reveal it.
+        if (adminEntryPath(env) !== ADMIN_SECRET_PATH) return noIndex(new Response('Not found', { status: 404 }));
+        const target = new URL(adminEntryPath(env), url);
         return noIndex(Response.redirect(target.toString(), 302));
       }
       return serveAdmin(request, env, url);
