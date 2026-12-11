@@ -198,7 +198,7 @@ async function renderReturnsPanel() {
           + '<label for="retnote-' + _esc(o.order_id) + '">Anything else we should know? (optional)</label>'
           + '<textarea id="retnote-' + _esc(o.order_id) + '" placeholder="Tell us what went wrong…"></textarea>'
           + '</div>'
-          + '<div class="ret-actions"><button class="btn-primary" onclick="submitReturn(\'' + _esc(o.order_id) + '\', this)">Submit return request</button></div>'
+          + '<div class="ret-actions"><button class="btn-primary" onclick="submitReturn(' + _esc(JSON.stringify(String(o.order_id))) + ', this)">Submit return request</button></div>'
           + '<p class="ret-meta" style="margin-top:9px">Approved returns reverse the VitaPoints earned on this order.</p>'
           + '</div>';
       }).join('');
