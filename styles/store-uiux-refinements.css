@@ -463,3 +463,28 @@ html body #page-about button[onclick^="openWhatsApp('Hello! I have"] {
   box-shadow: inset 0 0 0 1px var(--oz-line) !important;
 }
 html body #page-about .about-timeline :is(.at-dot, .at-line)::before { background: var(--oz-brand); }
+
+/* Cart: the small "COD charge" row is the shipping fee that applies when
+   paying on delivery (it replaces Shipping, it is not added on top). Say so. */
+#page-cart .sum-row[style*="font-size:.78rem"] > span:first-child{font-size:0}
+#page-cart .sum-row[style*="font-size:.78rem"] > span:first-child::after{content:"Shipping if paying by COD";font-size:.78rem}
+
+/* Depth. Cards stay still (motion is off by design in product-cutouts.css);
+   depth comes from a soft two-layer shadow that deepens on hover, tinted
+   with the brand so it reads warm rather than grey. */
+:root{
+  --oz-depth-1:0 1px 2px rgba(22,18,26,.05),0 6px 18px -10px rgba(142,35,51,.18);
+  --oz-depth-2:0 2px 4px rgba(22,18,26,.06),0 18px 38px -18px rgba(142,35,51,.30);
+}
+html body :is(#page-home,#page-shop,#page-wishlist) .products-grid .product-card .p-img-wrap{
+  box-shadow:inset 0 0 0 1px rgba(142,35,51,.08),inset 0 1px 0 rgba(255,255,255,.7),var(--oz-depth-1);
+  transition:box-shadow .3s cubic-bezier(.16,1,.3,1)}
+.cat-grid-new .cat-card,.cert-grid .cert-card{box-shadow:var(--oz-depth-1)}
+@media (hover:hover) and (pointer:fine){
+  html body :is(#page-home,#page-shop,#page-wishlist) .products-grid .product-card:hover .p-img-wrap{
+    box-shadow:inset 0 0 0 1px rgba(142,35,51,.12),inset 0 1px 0 rgba(255,255,255,.7),var(--oz-depth-2)}
+  .cat-grid-new .cat-card:hover,.cert-grid .cert-card:hover{box-shadow:var(--oz-depth-2)}
+}
+.nav-logo img{filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -44,13 +44,28 @@
     }
     new MutationObserver(enter).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
     enter();
+    // Scroll reveal: a soft rise and fade, staggered across siblings, so
+    // sections settle in rather than snapping. Anything already on screen
+    // when it is first observed is left alone, so nothing flashes on load.
     const seen=new WeakSet();
+    const REVEAL='.section-hdr,.trust-grid,.shader-content,.products-grid,.cat-grid-new,.cat-grid-marketing,.cert-grid,.refer-card,.ab-card,.value-card';
+    const ease='cubic-bezier(.16,1,.3,1)';
     const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
       if(!isIntersecting || target.closest('.page:not(.active)'))return;
-      if(!seen.has(target)){seen.add(target);play(target,[{opacity:.25,clipPath:'inset(0 0 16% 0 round 12px)'},{opacity:1,clipPath:'inset(0 round 12px)'}],{duration:620,easing:'cubic-bezier(.22,1,.36,1)'});}
       observer.unobserve(target);
-    }),{threshold:.12});
-    document.querySelectorAll('.promo-card,.trust-grid,.section-hdr,.shader-content').forEach(el=>observer.observe(el));
+      if(seen.has(target))return;seen.add(target);
+      if(target.__ozBorn && performance.now()-target.__ozBorn<120)return;
+      const parent=target.parentElement;
+      const index=parent?Array.prototype.indexOf.call(parent.children,target)%4:0;
+      play(target,[{opacity:0,transform:'translate3d(0,22px,0) scale(.985)'},{opacity:1,transform:'none'}],{duration:760,delay:index*65,easing:ease,fill:'backwards'});
+    }),{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+    function watch(root){
+      const nodes=root.matches?.(REVEAL)?[root]:[];
+      if(root.querySelectorAll)nodes.push(...root.querySelectorAll(REVEAL));
+      nodes.forEach(el=>{if(seen.has(el))return;el.__ozBorn=performance.now();observer.observe(el);});
+    }
+    watch(document);
+    new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)watch(n);}))).observe(document.body,{childList:true,subtree:true});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   }
   reduced.addEventListener('change',()=>{if(off())stop();});

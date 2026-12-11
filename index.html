@@ -479,7 +479,7 @@
 <nav class="navbar">
   <div class="nav-inner">
     <a href="#" class="nav-logo" onclick="showPage('home')">
-      <img data-media-key="site.logo" src="/assets/ozylix-logo.png" alt="Ozylix Logo" fetchpriority="high" decoding="sync" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'">
+      <img data-media-key="site.logo" src="/assets/ozylix-logo-refined.png" alt="Ozylix Logo" fetchpriority="high" decoding="sync" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'">
       <div id="logoFallback" class="nav-logo-fallback" style="display:none">
         <div class="nav-logo-leaf"><svg width="22" height="22"><use href="#ico-leaf"/></svg></div>
         <div>
@@ -1440,7 +1440,7 @@
             <div style="font-size:0.72rem;color:var(--gray);margin-top:6px">Enter your promo code above</div>
           </div>
           
-          <button class="checkout-btn" id="onlinePayBtn" onclick="initiatePayment()" style="margin-top:14px">🔒 Pay Securely via GoKwik</button>
+          <button class="checkout-btn" id="onlinePayBtn" onclick="initiatePayment()" style="margin-top:14px">🔒 Pay Securely via Cashfree</button>
           
           <button id="codBtn" onclick="initiateCOD()" style="width:100%;margin-top:10px;padding:15px;background:linear-gradient(135deg,var(--seal),var(--f-citrus));color:var(--t-hi);border:none;border-radius:14px;font-size:.95rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
             <span style="font-size:1.2rem">💵</span>
@@ -2245,7 +2245,7 @@
     </aside>
     <div class="auth-content">
     <div class="auth-logo">
-      <img class="auth-brand" src="/assets/ozylix-logo.png" alt="Ozylix" width="126" height="54" decoding="async">
+      <img class="auth-brand" src="/assets/ozylix-logo-refined.png" alt="Ozylix" width="126" height="54" decoding="async">
       <div class="auth-greeting">
         <span class="auth-vita" aria-hidden="true"><span class="auth-vita-body"><span class="auth-vita-eyes"></span><span class="auth-vita-smile"></span></span><span class="auth-vita-hand"></span><span class="auth-vita-shadow"></span></span>
         <span class="auth-greeting-copy">Hi, I’m Vita <span aria-hidden="true">👋</span><small>Happy to see you here.</small></span>
@@ -2640,7 +2640,7 @@
   
   <div class="app-menu-header">
     <img class="app-menu-logo" data-media-key="site.logo"
-      src="/assets/ozylix-logo.png"
+      src="/assets/ozylix-logo-refined.png"
       alt="Ozylix" onerror="this.style.display='none'" decoding="async">
     <button class="app-menu-close" onclick="closeAppMenu()">✕</button>
   </div>
@@ -3008,7 +3008,7 @@ img.az-fade.az-in{opacity:1}
 
 
 <div id="ozylxNotify" aria-live="polite"></div>
-<script defer src="/scripts/checkout-draft.js?v=20261009-google-flow-vita"></script>
+<script defer src="/scripts/checkout-draft.js?v=20261211-country"></script>
 
 
 
@@ -3065,9 +3065,9 @@ img.az-fade.az-in{opacity:1}
 
 
 <link rel="stylesheet" href="/styles/account-refinements.css?v=20261023-original-colours">
-<link rel="stylesheet" href="/styles/store-uiux-refinements.css?v=20261211-cohesion">
+<link rel="stylesheet" href="/styles/store-uiux-refinements.css?v=20261211-depth">
 
-<script defer src="/scripts/store-motion.js?v=20261022-glass-neo"></script>
+<script defer src="/scripts/store-motion.js?v=20261211-reveal"></script>
 </body>
 </html>
 
