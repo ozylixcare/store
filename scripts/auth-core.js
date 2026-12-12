@@ -915,11 +915,27 @@ window.addEventListener('resize', function () {
   }, 150);
 });
 
+// Every add-to-cart path reports through here; measurement never breaks shopping.
+function _trackCartAdd(product, qty) {
+  try { if (typeof window !== 'undefined' && typeof window._trackAddToCart === 'function') window._trackAddToCart(product, qty); } catch (_) {}
+}
+
+// Search was wired for GA4, Meta and the first-party funnel (_trackSearch)
+// but nothing ever called it. Report one search per settled query, not per
+// keystroke.
+let _shopSearchTimer = null, _shopSearchTracked = '';
 function updateShopSearch(value) {
   shopQuery = String(value || '');
   const hint = document.getElementById('shopSearchHint');
   if (hint) hint.textContent = shopQuery.trim() ? 'Searching names, benefits, categories and tags…' : 'Search names, benefits, categories and tags.';
   applyFilters();
+  clearTimeout(_shopSearchTimer);
+  _shopSearchTimer = setTimeout(function () {
+    const term = shopQuery.trim().toLowerCase();
+    if (term.length < 2 || term === _shopSearchTracked) return;
+    _shopSearchTracked = term;
+    try { if (typeof window !== 'undefined' && typeof window._trackSearch === 'function') window._trackSearch(term); } catch (_) {}
+  }, 1200);
 }
 function clearShopSearch() {
   shopQuery = '';
@@ -1231,6 +1247,7 @@ function createCustomPack(productId) {
       });
     }
     STORE.save();
+    _trackCartAdd(p,1);
     showToast(`${p.name} — ${months}-month pack added to cart!`);
     typeof renderSideCart === "function" && renderSideCart();
     return;
@@ -1264,6 +1281,7 @@ function createCustomPack(productId) {
     });
   }
   STORE.save();
+  _trackCartAdd(p,1);
   showToast(`${p.name} — your ${months}-month custom pack (${wantTabs} tablets, ₹${Number(rate).toLocaleString('en-IN')}) added to cart!`);
   typeof renderSideCart === "function" && renderSideCart();
 }
@@ -1826,6 +1844,9 @@ function addToCartWithTier(productId, quantity) {
     });
   }
   STORE.save();
+  // Tiered products never reached STORE.addToCart, so GA4, Meta, the
+  // first-party funnel and the behaviour engine saw almost no add-to-cart.
+  _trackCartAdd(p,qty);
   const packLabel = physicalPacks === 1
     ? `1 pack (${tier.tabs} tabs)`
     : `${physicalPacks} packs (${tier.tabs} tabs)`;
@@ -2238,6 +2259,7 @@ function addUpsellToCart(productId) {
   var existing = STORE.cart.find(function(i){ return i.id === productId && i.tierIdx === undefined; });
   if (existing) { existing.qty++; } else { STORE.cart.push({id:productId, qty:1}); }
   STORE.save(); STORE.updateCartUI();
+  _trackCartAdd(p,1);
   showToast('&#x1F33F; ' + p.name + ' added!', 'success');
   setTimeout(function(){ renderCart(); }, 300);
 }
