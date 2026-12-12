@@ -28,7 +28,7 @@ export const SITE_GRAPH = {
     },
     "image": [
       "https://www.ozylix.com/assets/ozylix-share-square.jpg",
-      "https://www.ozylix.com/assets/ozylix-share.jpg"
+      "https://www.ozylix.com/assets/ozylix-effervescent-lifestyle.jpg"
     ],
     "description": "Ozylix is the Indian direct-to-consumer supplement brand. It sells effervescent vitamin tablets online across India — L-Glutathione for skin, Vitamin C with Amla, Apple Cider Vinegar, Ashwagandha, rehydration, bone health, men's and women's multivitamins, and the Multidiata 19-nutrient multivitamin. Products are made in Ozylix's FSSAI licensed facility in Anand, Gujarat, and shipped direct from the maker with no reseller markup.",
     "slogan": "Empower Your Health",
@@ -360,7 +360,7 @@ export const SITE_GRAPH = {
     ],
     "image": [
       "https://www.ozylix.com/assets/ozylix-share-square.jpg",
-      "https://www.ozylix.com/assets/ozylix-share.jpg",
+      "https://www.ozylix.com/assets/ozylix-effervescent-lifestyle.jpg",
       "https://www.ozylix.com/assets/ozylix-icon-512.png"
     ],
     "url": "https://www.ozylix.com/",
@@ -419,7 +419,7 @@ export const SITE_GRAPH = {
   "shareImage": {
     "@type": "ImageObject",
     "@id": "https://www.ozylix.com/#shareimage",
-    "url": "https://www.ozylix.com/assets/ozylix-share.jpg",
+    "url": "https://www.ozylix.com/assets/ozylix-effervescent-lifestyle.jpg",
     "width": 1200,
     "height": 630,
     "caption": "Ozylix effervescent vitamin tablets, made in India"
@@ -429,7 +429,7 @@ export const SEO_ROUTES = {
   "/": {
     "title": "Glutathione, Biotin & ACV Effervescent Tablets | Ozylix",
     "description": "Buy Glutathione, Biotin, ACV and Vitamin C effervescent tablets online in India. Dissolve, drink, done — direct from the FSSAI licensed maker.",
-    "image": "/assets/ozylix-share.jpg",
+    "image": "/assets/ozylix-effervescent-lifestyle.jpg",
     "breadcrumb": [
       {
         "name": "Home",

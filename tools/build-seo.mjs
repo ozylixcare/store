@@ -29,6 +29,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const CHECK = process.argv.includes('--check');
 const ORIGIN = 'https://www.ozylix.com';
 const DEFAULT_IMAGE = '/assets/ozylix-share.jpg';
+const HOME_IMAGE = '/assets/ozylix-effervescent-lifestyle.jpg';
 // Bump when catalogue or page content changes meaningfully. A fixed date keeps
 // --check reproducible; Google only trusts lastmod that tracks real changes.
 const LASTMOD = '2026-12-12';
@@ -130,11 +131,11 @@ const redirects = {};
 for (const page of STATIC_PAGES) {
   const breadcrumb = page.path === '/' ? [HOME] : [HOME, { name: page.name, path: page.path }];
   routes[page.path] = {
-    title: page.title, description: page.description, image: DEFAULT_IMAGE, breadcrumb,
+    title: page.title, description: page.description, image: page.path === '/' ? HOME_IMAGE : DEFAULT_IMAGE, breadcrumb,
     ...(page.pageType ? { pageType: page.pageType } : {}),
     ...(page.noindex ? { noindex: true } : {}),
   };
-  if (!page.noindex) sitemap.push({ loc: page.path, images: page.path === '/' ? [DEFAULT_IMAGE] : [] });
+  if (!page.noindex) sitemap.push({ loc: page.path, images: page.path === '/' ? [HOME_IMAGE] : [] });
 }
 
 const SHOP = { name: 'Shop', path: '/shop' };
