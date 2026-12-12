@@ -13,6 +13,11 @@ assert.match(css,/\.account-nav\.account-menu-open\{display:flex\}/);
 assert.match(css,/\.account-invoices-desktop\{display:none\}/);
 assert.match(css,/--ac-welcome:linear-gradient\(135deg,#8e2333 0%,#6c317f 52%,#4b4a99 100%\)/);
 assert.match(css,/\.aw-name\{[^}]*color:var\(--ac-welcome-text\)/);
+for (const route of ['index.html', 'faq/index.html']) {
+  const shell = fs.readFileSync(route, 'utf8');
+  assert.match(shell, /<link rel="stylesheet" href="\/styles\/account-refinements\.css(?:\?[^"]*)?">/,
+    route + ' loads Account Hub styles');
+}
 const page=fs.readFileSync('index.html','utf8');
 assert.match(page,/<h1 class="aw-name"/);assert.match(page,/for="profileFirst"/);assert.match(page,/id="profileEmail"[^>]*readonly/);
 assert.match(source,/history\.pushState/);assert.match(source,/behavior:'instant'/);
