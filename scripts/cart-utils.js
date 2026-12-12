@@ -212,14 +212,9 @@ function renderCheckoutSummary() {
   }, 0);
   const tierOff = Math.max(0, mrpSub - sub);
 
-  let disc = 0;
-  if (typeof activePromoCode !== 'undefined' && activePromoCode) {
-    if (Number.isFinite(Number(activePromoCode.discount))) disc = Math.min(sub, Math.max(0, Number(activePromoCode.discount)));
-    else if (activePromoCode.type === 'pct') disc = azPromoCap(Math.round(sub * activePromoCode.value / 100));
-    else if (activePromoCode.type === 'flat') disc = azPromoCap(Math.min(activePromoCode.value, sub));
-  } else if (typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type==='percent' ? Math.round(sub*appliedDiscount.value/100) : appliedDiscount.value;
-  }
+  // promoDiscountFor() is in auth-core.js and is defined by the time a
+  // checkout summary is drawn: the same formula as every other total.
+  let disc = (typeof promoDiscountFor === 'function') ? promoDiscountFor(sub) : 0;
 
   // ── MIX & MATCH (display only) ──────────────────────────────────────
   // Mirrors mixAndMatchDiscount() in server.js: every 4 units, the cheapest

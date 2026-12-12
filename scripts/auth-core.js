@@ -403,43 +403,22 @@ function showPage(pg) {
   } catch(e) { /* suppressed: sandboxed iframe preview */ }
   // ── SEO: Update title + meta description per page ──
   // ── SEO: Per-page keyword-rich titles (≤60 chars) + descriptions (≤155 chars) ──
+  // Keep in step with STATIC_PAGES in tools/build-seo.mjs: the edge writes
+  // those into the raw HTML, and a different title after render makes Google
+  // second-guess which one to show.
   const PAGE_SEO = {
-    home:          [
-      'Glutathione Effervescent Tablets | Ozylix India',
-      'FSSAI licensed effervescent vitamins from Anand, Gujarat. Glutathione, Spirulina, Moringa, ACV & Multivitamins. FSSAI Licensed. Delivery charges shown at checkout.'
-    ],
-    shop:          [
-      'Shop Effervescent Vitamins & Supplements | Ozylix India',
-      'Browse 11 premium supplements — Glutathione, Spirulina B12+D3, Organic Moringa, ACV+Moringa, Multivitamin. FSSAI licensed, made in Gujarat. Up to 35% OFF on packs.'
-    ],
-    about:         [
-      'About Ozylix | FSSAI Licensed Supplement Manufacturer Anand Gujarat',
-      'Ozylix — nutraceutical manufacturer in Anand, Gujarat. FSSAI licensed. Effervescent tablets, organic spirulina and moringa supplements India.'
-    ],
-    blog:          [
-      'Supplement & Wellness Blog | Glutathione, Spirulina Guides | Ozylix',
-      'Expert guides on Glutathione skin glow, Spirulina for vegans, Moringa hair growth & ACV weight loss from Ozylix\'s nutritionists. Free health tips for India.'
-    ],
-    faq:           [
-      'Ozylix FAQs | Products, Orders, Delivery & VitaPoints',
-      'Answers about Ozylix and Ascovita Healthcare, product labels, effervescent tablets, payments, delivery, returns and VitaPoints.'
-    ],
-    contact:       [
-      'Contact Ozylix | Supplement Manufacturer in Anand, Gujarat India',
-      'Reach Ozylix in Anand, Gujarat. Call +91 9898 582 650 or WhatsApp for product queries, B2B wholesale and retail support across India.'
-    ],
-    cart:          [
-      'Your Cart | Ozylix – Effervescent Vitamins India',
-      'Review your Ozylix supplement order. Delivery charges shown at checkout. Secure UPI, card and EMI checkout. FSSAI licensed, made in Anand Gujarat.'
-    ],
+    home: ["Glutathione, Biotin & ACV Effervescent Tablets | Ozylix", "Buy Glutathione, Biotin, ACV and Vitamin C effervescent tablets online in India. Dissolve, drink, done — direct from the FSSAI licensed maker."],
+    shop: ["Shop Effervescent Vitamins & Supplements | Ozylix India", "Shop Ozylix effervescent tablets, multivitamins, spirulina and moringa supplements. FSSAI licensed, made in Anand, Gujarat and shipped across India."],
+    about: ["About Ozylix | Supplement Maker in Anand, Gujarat", "Ozylix makes effervescent vitamins and nutraceutical supplements in its FSSAI licensed facility in Anand, Gujarat, and sells them direct across India."],
+    blog: ["Ozylix Blog | Supplement Guides & Company News", "Guides to choosing effervescent vitamins in India, how Ozylix makes its supplements in Anand, Gujarat, and how to shop, earn Vita Points and get support."],
+    faq: ["Ozylix FAQs | Products, Orders, Delivery & VitaPoints", "Answers about Ozylix products, effervescent tablets, labels, payments, delivery, returns and VitaPoints."],
+    contact: ["Contact Ozylix | Orders, Products & Wholesale", "Contact Ozylix in Anand, Gujarat by phone, WhatsApp or email for product questions, order help and wholesale enquiries across India."],
+    cart: ["Your Cart | Ozylix", "Review the items in your Ozylix cart."],
     checkout:      [
       'Secure Checkout | Ozylix – Made in Gujarat India',
       'Complete your order securely. Pay via UPI, Credit/Debit Card, Net Banking or EMI via GoKwik. FSSAI licensed effervescent supplements delivered pan-India.'
     ],
-    advisor:       [
-      'AI Health Advisor – Find Your Perfect Supplement | Ozylix',
-      'Answer 3 questions to discover which Ozylix effervescent vitamin is right for your skin, energy, immunity or weight goals. Powered by AI. Free to use.'
-    ],
+    advisor: ["Find Your Supplement | Ozylix Advisor", "Answer a few quick questions about your goals and routine to see which Ozylix effervescent supplement may suit you. Free, no sign-up needed."],
     wishlist:      [
       'My Wishlist | Ozylix Supplements India',
       'Your saved Ozylix supplements. Save for later and never miss a deal on effervescent vitamins, organic spirulina, moringa and multivitamins.'
@@ -915,11 +894,27 @@ window.addEventListener('resize', function () {
   }, 150);
 });
 
+// Every add-to-cart path reports through here; measurement never breaks shopping.
+function _trackCartAdd(product, qty) {
+  try { if (typeof window !== 'undefined' && typeof window._trackAddToCart === 'function') window._trackAddToCart(product, qty); } catch (_) {}
+}
+
+// Search was wired for GA4, Meta and the first-party funnel (_trackSearch)
+// but nothing ever called it. Report one search per settled query, not per
+// keystroke.
+let _shopSearchTimer = null, _shopSearchTracked = '';
 function updateShopSearch(value) {
   shopQuery = String(value || '');
   const hint = document.getElementById('shopSearchHint');
   if (hint) hint.textContent = shopQuery.trim() ? 'Searching names, benefits, categories and tags…' : 'Search names, benefits, categories and tags.';
   applyFilters();
+  clearTimeout(_shopSearchTimer);
+  _shopSearchTimer = setTimeout(function () {
+    const term = shopQuery.trim().toLowerCase();
+    if (term.length < 2 || term === _shopSearchTracked) return;
+    _shopSearchTracked = term;
+    try { if (typeof window !== 'undefined' && typeof window._trackSearch === 'function') window._trackSearch(term); } catch (_) {}
+  }, 1200);
 }
 function clearShopSearch() {
   shopQuery = '';
@@ -1231,6 +1226,7 @@ function createCustomPack(productId) {
       });
     }
     STORE.save();
+    _trackCartAdd(p,1);
     showToast(`${p.name} — ${months}-month pack added to cart!`);
     typeof renderSideCart === "function" && renderSideCart();
     return;
@@ -1264,6 +1260,7 @@ function createCustomPack(productId) {
     });
   }
   STORE.save();
+  _trackCartAdd(p,1);
   showToast(`${p.name} — your ${months}-month custom pack (${wantTabs} tablets, ₹${Number(rate).toLocaleString('en-IN')}) added to cart!`);
   typeof renderSideCart === "function" && renderSideCart();
 }
@@ -1826,6 +1823,9 @@ function addToCartWithTier(productId, quantity) {
     });
   }
   STORE.save();
+  // Tiered products never reached STORE.addToCart, so GA4, Meta, the
+  // first-party funnel and the behaviour engine saw almost no add-to-cart.
+  _trackCartAdd(p,qty);
   const packLabel = physicalPacks === 1
     ? `1 pack (${tier.tabs} tabs)`
     : `${physicalPacks} packs (${tier.tabs} tabs)`;
@@ -2073,15 +2073,8 @@ function renderCart() {
   }, 0);
 
   // Unified discount — check both activePromoCode and appliedDiscount
-  let disc = 0, discLabel = '';
-  if (typeof activePromoCode !== 'undefined' && activePromoCode) {
-    if (activePromoCode.type === 'pct') disc = azPromoCap(Math.round(sub * activePromoCode.value / 100));
-    else if (activePromoCode.type === 'flat') disc = azPromoCap(Math.min(activePromoCode.value, sub));
-    discLabel = activePromoCode.label || '';
-  } else if (typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type === 'percent' ? Math.round(sub * appliedDiscount.value / 100) : appliedDiscount.value;
-    discLabel = appliedDiscount.label || '';
-  }
+  let disc = promoDiscountFor(sub), discLabel = '';
+  if (typeof activePromoCode !== 'undefined' && activePromoCode) discLabel = activePromoCode.label || '';
 
   // ── MIX & MATCH (display only) ──────────────────────────────────────
   // Mirrors mixAndMatchDiscount() in server.js: every 4 units, the cheapest
@@ -2238,6 +2231,7 @@ function addUpsellToCart(productId) {
   var existing = STORE.cart.find(function(i){ return i.id === productId && i.tierIdx === undefined; });
   if (existing) { existing.qty++; } else { STORE.cart.push({id:productId, qty:1}); }
   STORE.save(); STORE.updateCartUI();
+  _trackCartAdd(p,1);
   showToast('&#x1F33F; ' + p.name + ' added!', 'success');
   setTimeout(function(){ renderCart(); }, 300);
 }
@@ -2270,15 +2264,15 @@ async function applyCode() {
   }
 
   // All real codes come from backend
-  const subtotal = STORE.cart.reduce((s,i) => {
-    const p = PRODUCTS.find(x => x.id === i.id);
-    return s + ((p?.salePrice || p?.price || 0) * i.qty);
-  }, 0);
+  const subtotal = cartPackSubtotal();
   try {
     const backendPromo = await validateCouponWithBackend(code, subtotal);
+    if (backendPromo && backendPromo.valid === false) {
+      showToast('❌ ' + (backendPromo.message || 'Invalid or expired code.'), 'error');
+      return;
+    }
     if (backendPromo) {
-      const type = backendPromo.type === 'percent' ? 'pct' : 'flat';
-      activePromoCode = { code, type, value: backendPromo.value, discount: Number(backendPromo.discount || 0), maxDisc: (backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null), label: backendPromo.label || `${code} applied` };
+      activePromoCode = promoFromBackend(code, backendPromo);
       appliedDiscount = { label: activePromoCode.label, type: backendPromo.type, value: backendPromo.value };
       showToast(`🏷️ ${code} applied — ${activePromoCode.label}!`);
       renderCart();
@@ -2332,6 +2326,54 @@ function updateCodBtnNote() {
 // / "generateOrderId is not defined" and silently
 // failed at the very first line of the checkout flow.
 // ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// PROMO DISCOUNT — the one storefront formula
+// The cart, the checkout summary, the payment modal, the COD tile and the
+// order payload each derived the coupon discount their own way. Two used
+// the figure frozen when the code was applied (measured against a
+// subtotal that ignored pack prices); two recomputed from type+value with
+// no minimum-order check. One cart could show two different totals.
+// This mirrors coupon-rules.js on the server: pack-priced subtotal,
+// minimum order, percent or flat, capped at max_discount. The server
+// still sets the real price.
+// ══════════════════════════════════════════════
+function promoDiscountFor(sub) {
+  const c = (typeof activePromoCode !== 'undefined') ? activePromoCode : null;
+  sub = Math.max(0, Number(sub) || 0);
+  if (!c || !(sub > 0)) return 0;
+  const minOrder = Number(c.minOrder) || 0;
+  if (minOrder > 0 && sub < minOrder) return 0;
+  const value = Number(c.value) || 0;
+  let d = c.type === 'pct' ? Math.round(sub * value / 100) : Math.min(Math.max(0, value), sub);
+  const cap = c.maxDisc != null ? Number(c.maxDisc) : null;
+  if (cap != null && isFinite(cap)) d = Math.min(d, cap);
+  return Math.max(0, Math.min(d, sub));
+}
+
+// Pack-priced cart subtotal: the figure computeServerSideTotal() measures
+// a coupon against. Sent to /api/coupons/validate as a fallback for a
+// server that does not price the cart lines itself.
+function cartPackSubtotal() {
+  return STORE.cart.reduce((s, item) => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    if (!p) return s;
+    const unitPrice = item.tierRate !== undefined ? item.tierRate : (p.salePrice || p.price || 0);
+    return s + unitPrice * item.qty;
+  }, 0);
+}
+
+function promoFromBackend(code, backendPromo) {
+  return {
+    code,
+    type: backendPromo.type === 'percent' ? 'pct' : 'flat',
+    value: Number(backendPromo.value) || 0,
+    discount: Number(backendPromo.discount || 0),
+    minOrder: backendPromo.min_order != null ? Number(backendPromo.min_order) : null,
+    maxDisc: backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null,
+    label: backendPromo.label || `${code} applied`,
+  };
+}
+
 function getOrderTotal() {
   const sub = STORE.cart.reduce((s, item) => {
     const p = PRODUCTS.find(p => p.id === item.id);
@@ -2342,20 +2384,25 @@ function getOrderTotal() {
   const mmUnits = [];
   STORE.cart.forEach(item => {
     const p = PRODUCTS.find(x => x.id === item.id); if (!p) return;
+    // Same unit value as the cart and checkout summary (and the server):
+    // a pack line is worth price x months, whether it names tierTabs or
+    // only tierIdx.
     let unit = p.salePrice || p.price || 0;
-    if (item.tierTabs) unit = (p.price || p.salePrice || 0) * (Number(item.tierTabs) / 15);
+    let months = null;
+    if (item.tierTabs != null) months = Number(item.tierTabs) / 15;
+    else if (item.tierIdx != null && typeof getProductTiers === 'function') {
+      const ts = getProductTiers(p);
+      months = (ts && ts[item.tierIdx] && ts[item.tierIdx].tabs) ? ts[item.tierIdx].tabs / 15 : null;
+    }
+    if (months && months > 0) unit = Number(p.price || 0) * months;
     for (let n = 0; n < Math.max(0, Math.trunc(Number(item.qty) || 0)); n++) mmUnits.push(unit);
   });
   mmUnits.sort((a,b) => a-b);
   let mixMatchDiscount = 0;
   for (let i=0; i + 3 < mmUnits.length; i += 4) mixMatchDiscount += mmUnits[i] || 0;
   mixMatchDiscount = Math.min(sub, mixMatchDiscount);
-  let disc = 0;
-  if (mixMatchDiscount <= 0 && typeof activePromoCode !== 'undefined' && activePromoCode) {
-    disc = Number.isFinite(Number(activePromoCode.discount)) ? Math.min(sub, Math.max(0, Number(activePromoCode.discount))) : (activePromoCode.type === 'pct' ? azPromoCap(Math.round(sub * activePromoCode.value / 100)) : azPromoCap(Math.min(activePromoCode.value, sub)));
-  } else if (mixMatchDiscount <= 0 && typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type === 'percent' ? Math.round(sub * appliedDiscount.value / 100) : appliedDiscount.value;
-  }
+  // Mix & Match is standalone: a live free item removes the coupon.
+  const disc = mixMatchDiscount > 0 ? 0 : promoDiscountFor(sub);
   const paidSubtotal = Math.max(0, sub - disc - mixMatchDiscount);
   const vita = vitaCheckoutInfo(paidSubtotal);
   const vitaOff = Math.min(paidSubtotal, Math.max(0, Number(vita.rupees) || 0));
@@ -2392,13 +2439,7 @@ function renderCheckoutSummary() {
   const tierOff = Math.max(0, mrpSub - sub);
 
   // Use activePromoCode (the working variable) — fix for promo not affecting price
-  let disc = 0;
-  if (typeof activePromoCode !== 'undefined' && activePromoCode) {
-    if (activePromoCode.type === 'pct') disc = azPromoCap(Math.round(sub * activePromoCode.value / 100));
-    else if (activePromoCode.type === 'flat') disc = azPromoCap(Math.min(activePromoCode.value, sub));
-  } else if (typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type==='percent' ? Math.round(sub*appliedDiscount.value/100) : appliedDiscount.value;
-  }
+  let disc = promoDiscountFor(sub);
 
   // ── MIX & MATCH (display only) ──────────────────────────────────────
   // Mirrors mixAndMatchDiscount() in server.js: every 4 units, the cheapest
@@ -5795,11 +5836,17 @@ async function applyPromoCode() {
   // the legacy local map inert so deleted or inactive codes cannot be used.
 
   // ALL real codes come from backend (Supabase coupons table via admin)
-  const subtotal = STORE.getSubtotal ? STORE.getSubtotal() : 0;
+  const subtotal = cartPackSubtotal();
   const backendPromo = await validateCouponWithBackend(code, subtotal);
+  if (backendPromo && backendPromo.valid === false) {
+    status.innerHTML = '<div style="font-size:0.78rem;color:var(--red);margin-top:6px">❌ ' + esc(backendPromo.message || 'Invalid or expired code.') + '</div>';
+    activePromoCode = null;
+    if (typeof appliedDiscount !== 'undefined') appliedDiscount = null;
+    renderCheckoutSummary();
+    return;
+  }
   if (backendPromo) {
-    const type = backendPromo.type === 'percent' ? 'pct' : 'flat';
-    activePromoCode = { code, type, value: backendPromo.value, discount: Number(backendPromo.discount || 0), maxDisc: (backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null), label: backendPromo.label || `${code} applied` };
+    activePromoCode = promoFromBackend(code, backendPromo);
     status.innerHTML = `<div class="promo-badge">✅ ${esc(code)} applied — ${esc(activePromoCode.label)} <button class="promo-remove" onclick="removePromoCode()">✕</button></div>`;
     renderCheckoutSummary();
     showToast(`🏷️ Code ${code} applied!`);
@@ -5828,13 +5875,8 @@ function removePromoCode() {
 }
 
 function getPromoDiscount(subtotal) {
-  if (!activePromoCode) return 0;
-  // Capped like every other site. The side cart calls this one, and showed
-  // a larger discount than the cart and checkout did.
-  const cap = (typeof azPromoCap === 'function') ? azPromoCap : (x) => x;
-  if (activePromoCode.type === 'pct') return cap(Math.round(subtotal * activePromoCode.value / 100));
-  if (activePromoCode.type === 'flat') return cap(Math.min(activePromoCode.value, subtotal));
-  return 0;
+  // The side cart calls this one. Same formula as the cart and checkout.
+  return promoDiscountFor(subtotal);
 }
 
 // Show saved address bar on checkout page load for logged-in users
@@ -6600,18 +6642,19 @@ function updateBundleSummary(){
   Object.keys(bundleQty).forEach(id=>{if(!isStoreProductActive(PRODUCTS.find(p=>p.id===Number(id))))delete bundleQty[id];});
   const ids=Object.keys(bundleQty).map(Number);
   const sel=ids.map(id=>PRODUCTS.find(p=>p.id===id)).filter(isStoreProductActive);
-  const lines=sel.map(p=>({p,qty:bundleQty[p.id]||1}));
+  // The builder adds single packs via STORE.addToCart, regardless of the
+  // tier last selected on the product page.
+  const lines=sel.map(p=>({p,qty:bundleQty[p.id]||1,unitPrice:Number(p.salePrice||p.price)}));
   const nUnits=lines.reduce((s,l)=>s+l.qty,0);
-  // Unit prices: a line's per-unit price is the product's chosen tier rate
-  // (default tier when none selected), matching what the cart will charge.
-  const prices=[];const sub=lines.reduce((s,l)=>{const p=l.p;const tiers=typeof getProductTiers==='function'?getProductTiers(p):null;const rate=(tiers&&tiers[currentTierIdx(p,tiers)])?tiers[currentTierIdx(p,tiers)].rate:(p.salePrice||p.price);for(let i=0;i<l.qty;i++)prices.push(rate);return s+rate*l.qty;},0);
+  const prices=lines.flatMap(({qty,unitPrice})=>Array(qty).fill(unitPrice));
+  const sub=lines.reduce((subtotal,{qty,unitPrice})=>subtotal+unitPrice*qty,0);
   const mm=mmPreview(prices);
   const sav=Math.min(mm.saving,sub);
   const tot=sub-sav;
   const box=document.getElementById('bundleItemsBox');
   if(box)box.innerHTML=nUnits===0
     ?'<div class="bundle-empty-hint">No products selected yet<\/div>'
-    :lines.map(l=>'<div class="b-item-chip"><span class="b-item-name">'+esc(l.p.name)+' × '+l.qty+'<\/span><button class="b-rm-btn" onclick="bundleQtySet('+l.p.id+',0)" aria-label="Remove">✕<\/button><span class="b-item-price">₹'+((l.p.salePrice||l.p.price)*l.qty)+'<\/span><\/div>').join('');
+    :lines.map(l=>'<div class="b-item-chip"><span class="b-item-name">'+esc(l.p.name)+' × '+l.qty+'<\/span><button class="b-rm-btn" onclick="bundleQtySet('+l.p.id+',0)" aria-label="Remove">✕<\/button><span class="b-item-price">₹'+(l.unitPrice*l.qty)+'<\/span><\/div>').join('');
   const s_=document.getElementById('bundleSubtotal'),t=document.getElementById('bundleTotal'),
         dr=document.getElementById('bundleDiscountRow'),dl=document.getElementById('bundleDiscountLabel'),
         dv=document.getElementById('bundleDiscountVal'),sb=document.getElementById('bundleSavingsBanner');

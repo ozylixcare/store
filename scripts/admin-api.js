@@ -61,10 +61,32 @@ function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 
 /* ── Password re-confirmation gate ────────────────────────────────────
    Every destructive or sensitive change goes through this. The admin
-   types their password — the server returns a
-   one-use proof valid 5 minutes — which is sent with the real action
-   as X-Password-Proof. Never rely on the open session alone. */
-let __proof = null, __proofExp = 0;
+   types the save password and the server returns a proof that opens a
+   short save window for this signed-in session (sent as X-Password-Proof).
+   Routine writes made by apiFetch reuse the proof until the window closes,
+   because one click often sends several requests (removing a banner
+   deletes the file and clears its image, alt text and link). Screens that
+   call confirmCriticalAction directly still ask every time, and the server
+   refuses destructive or money-moving actions unless the password was
+   typed moments ago. The proof lives only in memory, never in storage. */
+let __proof = null, __proofExp = 0, __proofPrompt = null;
+function azCachedProof(){ return (__proof && Date.now() < __proofExp) ? __proof : null; }
+function azForgetProof(){ __proof = null; __proofExp = 0; }
+function azRememberProof(proof, expiresInSec){
+  const life = Math.max(30, (Number(expiresInSec) || 300) - 30); // expire a little before the server does
+  __proof = proof; __proofExp = Date.now() + life * 1000;
+}
+// True when the server refused a write because the save proof was missing,
+// expired or too old for that action. Older backends sent no code, so the
+// message text is the fallback.
+async function azIsProofRefusal(r){
+  if (!r || (r.status !== 401 && r.status !== 403)) return false;
+  try {
+    const d = await r.clone().json();
+    if (d && typeof d.code === 'string') return d.code.indexOf('save-proof') === 0;
+    return /re-?confirmation|save-password confirmation|save password/i.test(String((d && d.error) || ''));
+  } catch (_) { return false; }
+}
 function azSessionUser(){ try{ return JSON.parse(localStorage.getItem('ozylix_session')||'{}'); }catch(e){ return {}; } }
 // Dual security (Aug 2026): when the backend has SAVE_PASSWORD configured,
 // critical actions require that separate save/transaction password — never
@@ -89,8 +111,8 @@ async function confirmCriticalAction(promptText, actionFn){
   // Refresh the save-password requirement and identity cache before every
   // critical action; the server binds the proof to the authenticated JWT.
   const saveRequired = await azSavePwRequiredFresh();
-  // Proofs are one-use on the server. Never cache or replay one after a
-  // successful action; every save/approval gets a fresh confirmation.
+  // This dialog always asks. The proof it gets is remembered for the save
+  // window so the routine writes that follow don't ask again.
   const modalTitle = saveRequired ? 'Confirm with your save password' : 'Confirm with your password';
   const fieldLabel = saveRequired ? 'Save (transaction) password' : 'Password';
   const emptyMsg = saveRequired ? 'Enter your save password.' : 'Enter your password.';
@@ -116,7 +138,7 @@ async function confirmCriticalAction(promptText, actionFn){
           });
           const d = await r.json();
           if (!r.ok || !d.proof) throw new Error(d.error || 'Password did not match');
-          __proof = null; __proofExp = 0;
+          azRememberProof(d.proof, d.expires_in);
           // Keep the dialog mounted until the protected action succeeds. If
           // the server rejects the proof or session, the catch block below
           // can show the real error inside this still-visible dialog.

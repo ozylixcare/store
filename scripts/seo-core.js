@@ -93,6 +93,18 @@
     insertGraph(graph);
   };
 
+  // The HTML now carries a complete, per-URL graph (Organization, WebSite,
+  // WebPage, BreadcrumbList, BlogPosting) written by tools/build-seo.mjs and
+  // the edge (worker/seo-head.js). Emitting STATIC_GRAPH on top of it would
+  // give every page a second WebPage claiming to be the home page, and an
+  // ItemList of every product on every URL. Product markup for product pages
+  // comes from setProductPageSchema() in store-core.js.
+  if (document.querySelector('script[data-ozylx-site-graph]')) {
+    window.emitStaticSeoGraph = function () {};
+    window.emitPageSeoGraph = function () {};
+    return;
+  }
+
   // Boot: static graph on first paint (search engines crawling
   // the raw HTML see identity markup immediately); the dynamic
   // pass runs after store-core.js has built PRODUCTS.
