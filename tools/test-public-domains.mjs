@@ -28,7 +28,16 @@ for (const path of ['/', '/download?ref=install', '/product/green-tea-effervesce
   assert.equal(response.headers.get('Location'), 'https://www.ozylix.com' + path);
   assert.equal(assets.length, 0);
 }
-for (const path of ['/', '/download', '/download/', '/shop/', '/account', '/product/green-tea-effervescent-tablet']) {
+// A trailing slash is a second URL for the same page; it now 301s to the
+// canonical form instead of serving a duplicate copy.
+for (const path of ['/download/', '/shop/']) {
+  assets = [];
+  const response = await run('https://www.ozylix.com' + path);
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('Location'), 'https://www.ozylix.com' + path.slice(0, -1));
+  assert.equal(assets.length, 0);
+}
+for (const path of ['/', '/download', '/account', '/product/green-tea-effervescent-tablet']) {
   assets = [];
   const response = await run('https://www.ozylix.com' + path);
   assert.equal(response.status, 200);
