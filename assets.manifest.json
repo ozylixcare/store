@@ -1,7 +1,7 @@
 {
   "scripts/account-page.js": "a834b805e5d30831",
   "scripts/admin-api.js": "f8fe9bdb65f9a3d5",
-  "scripts/admin-audit.js": "e9a2c1da49f37df8",
+  "scripts/admin-audit.js": "fb07f0a69fafcf25",
   "scripts/admin-core.js": "9f29501ff8400994",
   "scripts/admin-media-workspace.js": "f6c0efc857efab62",
   "scripts/admin-ui.js": "765a80dfe3513882",
