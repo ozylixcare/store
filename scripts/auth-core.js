@@ -403,43 +403,22 @@ function showPage(pg) {
   } catch(e) { /* suppressed: sandboxed iframe preview */ }
   // ── SEO: Update title + meta description per page ──
   // ── SEO: Per-page keyword-rich titles (≤60 chars) + descriptions (≤155 chars) ──
+  // Keep in step with STATIC_PAGES in tools/build-seo.mjs: the edge writes
+  // those into the raw HTML, and a different title after render makes Google
+  // second-guess which one to show.
   const PAGE_SEO = {
-    home:          [
-      'Glutathione Effervescent Tablets | Ozylix India',
-      'FSSAI licensed effervescent vitamins from Anand, Gujarat. Glutathione, Spirulina, Moringa, ACV & Multivitamins. FSSAI Licensed. Delivery charges shown at checkout.'
-    ],
-    shop:          [
-      'Shop Effervescent Vitamins & Supplements | Ozylix India',
-      'Browse 11 premium supplements — Glutathione, Spirulina B12+D3, Organic Moringa, ACV+Moringa, Multivitamin. FSSAI licensed, made in Gujarat. Up to 35% OFF on packs.'
-    ],
-    about:         [
-      'About Ozylix | FSSAI Licensed Supplement Manufacturer Anand Gujarat',
-      'Ozylix — nutraceutical manufacturer in Anand, Gujarat. FSSAI licensed. Effervescent tablets, organic spirulina and moringa supplements India.'
-    ],
-    blog:          [
-      'Supplement & Wellness Blog | Glutathione, Spirulina Guides | Ozylix',
-      'Expert guides on Glutathione skin glow, Spirulina for vegans, Moringa hair growth & ACV weight loss from Ozylix\'s nutritionists. Free health tips for India.'
-    ],
-    faq:           [
-      'Ozylix FAQs | Products, Orders, Delivery & VitaPoints',
-      'Answers about Ozylix and Ascovita Healthcare, product labels, effervescent tablets, payments, delivery, returns and VitaPoints.'
-    ],
-    contact:       [
-      'Contact Ozylix | Supplement Manufacturer in Anand, Gujarat India',
-      'Reach Ozylix in Anand, Gujarat. Call +91 9898 582 650 or WhatsApp for product queries, B2B wholesale and retail support across India.'
-    ],
-    cart:          [
-      'Your Cart | Ozylix – Effervescent Vitamins India',
-      'Review your Ozylix supplement order. Delivery charges shown at checkout. Secure UPI, card and EMI checkout. FSSAI licensed, made in Anand Gujarat.'
-    ],
+    home: ["Glutathione, Biotin & ACV Effervescent Tablets | Ozylix", "Buy Glutathione, Biotin, ACV and Vitamin C effervescent tablets online in India. Dissolve, drink, done — direct from the FSSAI licensed maker."],
+    shop: ["Shop Effervescent Vitamins & Supplements | Ozylix India", "Shop Ozylix effervescent tablets, multivitamins, spirulina and moringa supplements. FSSAI licensed, made in Anand, Gujarat and shipped across India."],
+    about: ["About Ozylix | Supplement Maker in Anand, Gujarat", "Ozylix makes effervescent vitamins and nutraceutical supplements in its FSSAI licensed facility in Anand, Gujarat, and sells them direct across India."],
+    blog: ["Ozylix Blog | Supplement Guides & Company News", "Guides to choosing effervescent vitamins in India, how Ozylix makes its supplements in Anand, Gujarat, and how to shop, earn Vita Points and get support."],
+    faq: ["Ozylix FAQs | Products, Orders, Delivery & VitaPoints", "Answers about Ozylix products, effervescent tablets, labels, payments, delivery, returns and VitaPoints."],
+    contact: ["Contact Ozylix | Orders, Products & Wholesale", "Contact Ozylix in Anand, Gujarat by phone, WhatsApp or email for product questions, order help and wholesale enquiries across India."],
+    cart: ["Your Cart | Ozylix", "Review the items in your Ozylix cart."],
     checkout:      [
       'Secure Checkout | Ozylix – Made in Gujarat India',
       'Complete your order securely. Pay via UPI, Credit/Debit Card, Net Banking or EMI via GoKwik. FSSAI licensed effervescent supplements delivered pan-India.'
     ],
-    advisor:       [
-      'AI Health Advisor – Find Your Perfect Supplement | Ozylix',
-      'Answer 3 questions to discover which Ozylix effervescent vitamin is right for your skin, energy, immunity or weight goals. Powered by AI. Free to use.'
-    ],
+    advisor: ["Find Your Supplement | Ozylix Advisor", "Answer a few quick questions about your goals and routine to see which Ozylix effervescent supplement may suit you. Free, no sign-up needed."],
     wishlist:      [
       'My Wishlist | Ozylix Supplements India',
       'Your saved Ozylix supplements. Save for later and never miss a deal on effervescent vitamins, organic spirulina, moringa and multivitamins.'

@@ -140,6 +140,8 @@ import { isApiRequest, handleApiRequest, publicMedia } from './api-proxy.js';
 import { isPrivateAsset, isAdminAsset } from './private-assets.js';
 
 import { isCdnRequest, handleCdnRequest } from './image-cdn.js';
+import { applySeo, seoRouteFor } from './seo-head.js';
+import { SEO_REDIRECTS } from './seo-routes.js';
 
 // ── Performance: edge-cached site-media JSON (Aug 2026) ──────────────────────
 // The storefront fetches /api/site-media from the Render backend on every page
@@ -165,7 +167,15 @@ const PUBLIC_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' https:
 
 // Cloudflare can otherwise replace the repository file with its managed
 // Content-Signals policy. Keep one authoritative crawler policy at the Worker.
-const ROBOTS_TXT = `User-agent: *\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/\nDisallow: /_page_\nDisallow: /tools/\nDisallow: /scripts/\nDisallow: /platform_review_report.md\nSitemap: https://www.ozylix.com/sitemap.xml\n`;
+// /scripts/ and /api/site-media must stay crawlable: the storefront is
+// rendered by those scripts, and Google cannot render (or index) a page whose
+// JavaScript robots.txt forbids it to fetch. Blocking /scripts/ here is what
+// left Google with little more than the bare home page. Admin bundles are
+// already 404 on the public hosts, so allowing /scripts/ exposes nothing new.
+// Personal pages (cart, account, ...) use a noindex meta tag instead of a
+// Disallow, because a disallowed URL can still be indexed from links while
+// the noindex is never seen.
+const ROBOTS_TXT = `User-agent: *\nAllow: /\nAllow: /api/site-media\nDisallow: /api/\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /_page_\nDisallow: /tools/\nDisallow: /platform_review_report.md\n\nSitemap: https://www.ozylix.com/sitemap.xml\n`;
 
 function publicHeaders(res) {
   const headers = new Headers(res.headers);
@@ -348,14 +358,42 @@ export default {
       return publicHeaders(Response.redirect(url.toString(),301));
     }
 
+    // One URL per page. Old product name slugs (which the previous sitemap
+    // listed) and the legacy plural /products/ path move permanently to the
+    // canonical /product/<slug>, and a trailing slash is dropped so /shop and
+    // /shop/ are not two copies of the same page. /faq/ is the real
+    // prerendered file and stays as it is.
+    const redirectTo = Object.prototype.hasOwnProperty.call(SEO_REDIRECTS, normalizedPath.toLowerCase())
+      ? SEO_REDIRECTS[normalizedPath.toLowerCase()] : null;
+    if (redirectTo && redirectTo !== url.pathname) {
+      url.pathname = redirectTo;
+      return publicHeaders(Response.redirect(url.toString(), 301));
+    }
+    if (url.pathname.length > 1 && url.pathname.endsWith('/') && normalizedPath !== '/faq' && isSpaPath(normalizedPath)) {
+      url.pathname = normalizedPath;
+      return publicHeaders(Response.redirect(url.toString(), 301));
+    }
+
     if (isSpaPath(url.pathname)) {
       // Serve the app shell while keeping the visitor's URL and a 200, so the
       // page is indexable. index.html reads location.pathname on boot and opens
       // the matching page or product.
       // FAQ answers and metadata are available to crawlers before JavaScript.
-      const assetPath = url.pathname.replace(/\/+$/, '') === '/faq' ? '/faq/' : '/';
+      const isFaq = normalizedPath === '/faq';
+      const assetPath = isFaq ? '/faq/' : '/';
       const shell = await env.ASSETS.fetch(new URL(assetPath, url));
-      return publicHeaders(new Response(shell.body, { status: shell.status, headers: shell.headers }));
+      const route = isFaq ? null : seoRouteFor(normalizedPath);
+      if (!route || !shell.ok || request.method === 'HEAD') {
+        return publicHeaders(new Response(shell.body, { status: shell.status, headers: shell.headers }));
+      }
+      // Give this URL its own title, description, canonical, social tags and
+      // structured data in the HTML itself, before any JavaScript runs.
+      const headers = new Headers(shell.headers);
+      headers.delete('Content-Length');
+      headers.delete('ETag');
+      headers.set('Content-Type', 'text/html; charset=utf-8');
+      const html = applySeo(await shell.text(), route);
+      return publicHeaders(new Response(html, { status: 200, headers }));
     }
 
     // Real asset, or nothing — in which case not_found_handling serves 404.html

@@ -296,7 +296,9 @@ function openBlog(id) {
     + '<div class="br-body">' + bodyHtml + '</div>'
     + shopBtn;
   const blogSlug = b.slug || slugify(b.title);
-  document.title = (b.metaTitle || b.title) + ' | Ozylix';
+  // Same rule as tools/build-seo.mjs, so the rendered title matches the HTML
+  // (metaTitle already names the brand; appending it again gave "| Ozylix | Ozylix").
+  document.title = b.metaTitle || (b.title + ' | Ozylix');
   const blogDescription = document.querySelector('meta[name="description"]');
   if (blogDescription) blogDescription.setAttribute('content', b.metaDescription || b.excerpt);
   const blogCanonical = document.querySelector('link[rel="canonical"]');
@@ -309,12 +311,19 @@ function openBlog(id) {
   if (blogOgUrl) blogOgUrl.setAttribute('content', 'https://www.ozylix.com/blog/' + blogSlug);
   const blogOgImage = document.querySelector('meta[property="og:image"]');
   if (blogOgImage) blogOgImage.setAttribute('content', /^https?:/.test(b.img) ? b.img : 'https://www.ozylix.com' + b.img);
+  // The edge already ships a BlogPosting for indexable posts; a second
+  // Article for the same page would be a duplicate.
+  const edgeGraph = document.querySelector('script[data-ozylx-site-graph]');
+  if (edgeGraph && edgeGraph.textContent.indexOf('/blog/' + blogSlug + '#article') !== -1) {
+    document.getElementById('blog-article-schema')?.remove();
+  } else {
   let blogSchema = document.getElementById('blog-article-schema');
   if (!blogSchema) { blogSchema = document.createElement('script'); blogSchema.id = 'blog-article-schema'; blogSchema.type = 'application/ld+json'; document.head.appendChild(blogSchema); }
   blogSchema.textContent = JSON.stringify({
     '@context':'https://schema.org', '@type':'Article', headline:b.title, description:b.metaDescription || b.excerpt,
     image:[/^https?:/.test(b.img) ? b.img : 'https://www.ozylix.com' + b.img], datePublished:new Date(b.date).toISOString().split('T')[0], dateModified:new Date(b.date).toISOString().split('T')[0], author:{'@type':'Organization',name:b.author}, publisher:{'@type':'Organization',name:'Ozylix',url:'https://www.ozylix.com/'}, mainEntityOfPage:{'@type':'WebPage','@id':'https://www.ozylix.com/blog/' + blogSlug}
   });
+  }
   ov.style.display = 'block';
   try { history.pushState({ page:'blog', id:id }, '', '/blog/' + blogSlug); } catch(e) { window.location.hash = 'blog-' + id; }
 }

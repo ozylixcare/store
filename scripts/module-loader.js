@@ -3,7 +3,7 @@ window.OzylixModules = (() => {
   const registry = {
     reviews: {src:'/scripts/review-data.js?v=20261012-1', ready:()=>!!window.OzylixReviewData},
     cashfree: {src:'https://sdk.cashfree.com/js/v3/cashfree.js', ready:()=>typeof window.Cashfree === 'function'},
-    blog: {src:'/scripts/blog-page.min.js?v=20261012-1', ready:()=>!!window.OzylixBlogPage},
+    blog: {src:'/scripts/blog-page.min.js?v=20261212-seo', ready:()=>!!window.OzylixBlogPage},
     checkout: {src:'/scripts/payment-flow.min.js?v=20261211-security', ready:()=>!!window.OzylixPaymentFlow},
     account: {src:'/scripts/account-page.min.js?v=20261211-security', ready:()=>!!window.OzylixAccountPage},
   };
