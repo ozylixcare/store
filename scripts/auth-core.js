@@ -2073,15 +2073,8 @@ function renderCart() {
   }, 0);
 
   // Unified discount — check both activePromoCode and appliedDiscount
-  let disc = 0, discLabel = '';
-  if (typeof activePromoCode !== 'undefined' && activePromoCode) {
-    if (activePromoCode.type === 'pct') disc = azPromoCap(Math.round(sub * activePromoCode.value / 100));
-    else if (activePromoCode.type === 'flat') disc = azPromoCap(Math.min(activePromoCode.value, sub));
-    discLabel = activePromoCode.label || '';
-  } else if (typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type === 'percent' ? Math.round(sub * appliedDiscount.value / 100) : appliedDiscount.value;
-    discLabel = appliedDiscount.label || '';
-  }
+  let disc = promoDiscountFor(sub), discLabel = '';
+  if (typeof activePromoCode !== 'undefined' && activePromoCode) discLabel = activePromoCode.label || '';
 
   // ── MIX & MATCH (display only) ──────────────────────────────────────
   // Mirrors mixAndMatchDiscount() in server.js: every 4 units, the cheapest
@@ -2270,15 +2263,15 @@ async function applyCode() {
   }
 
   // All real codes come from backend
-  const subtotal = STORE.cart.reduce((s,i) => {
-    const p = PRODUCTS.find(x => x.id === i.id);
-    return s + ((p?.salePrice || p?.price || 0) * i.qty);
-  }, 0);
+  const subtotal = cartPackSubtotal();
   try {
     const backendPromo = await validateCouponWithBackend(code, subtotal);
+    if (backendPromo && backendPromo.valid === false) {
+      showToast('❌ ' + (backendPromo.message || 'Invalid or expired code.'), 'error');
+      return;
+    }
     if (backendPromo) {
-      const type = backendPromo.type === 'percent' ? 'pct' : 'flat';
-      activePromoCode = { code, type, value: backendPromo.value, discount: Number(backendPromo.discount || 0), maxDisc: (backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null), label: backendPromo.label || `${code} applied` };
+      activePromoCode = promoFromBackend(code, backendPromo);
       appliedDiscount = { label: activePromoCode.label, type: backendPromo.type, value: backendPromo.value };
       showToast(`🏷️ ${code} applied — ${activePromoCode.label}!`);
       renderCart();
@@ -2332,6 +2325,54 @@ function updateCodBtnNote() {
 // / "generateOrderId is not defined" and silently
 // failed at the very first line of the checkout flow.
 // ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// PROMO DISCOUNT — the one storefront formula
+// The cart, the checkout summary, the payment modal, the COD tile and the
+// order payload each derived the coupon discount their own way. Two used
+// the figure frozen when the code was applied (measured against a
+// subtotal that ignored pack prices); two recomputed from type+value with
+// no minimum-order check. One cart could show two different totals.
+// This mirrors coupon-rules.js on the server: pack-priced subtotal,
+// minimum order, percent or flat, capped at max_discount. The server
+// still sets the real price.
+// ══════════════════════════════════════════════
+function promoDiscountFor(sub) {
+  const c = (typeof activePromoCode !== 'undefined') ? activePromoCode : null;
+  sub = Math.max(0, Number(sub) || 0);
+  if (!c || !(sub > 0)) return 0;
+  const minOrder = Number(c.minOrder) || 0;
+  if (minOrder > 0 && sub < minOrder) return 0;
+  const value = Number(c.value) || 0;
+  let d = c.type === 'pct' ? Math.round(sub * value / 100) : Math.min(Math.max(0, value), sub);
+  const cap = c.maxDisc != null ? Number(c.maxDisc) : null;
+  if (cap != null && isFinite(cap)) d = Math.min(d, cap);
+  return Math.max(0, Math.min(d, sub));
+}
+
+// Pack-priced cart subtotal: the figure computeServerSideTotal() measures
+// a coupon against. Sent to /api/coupons/validate as a fallback for a
+// server that does not price the cart lines itself.
+function cartPackSubtotal() {
+  return STORE.cart.reduce((s, item) => {
+    const p = PRODUCTS.find(x => x.id === item.id);
+    if (!p) return s;
+    const unitPrice = item.tierRate !== undefined ? item.tierRate : (p.salePrice || p.price || 0);
+    return s + unitPrice * item.qty;
+  }, 0);
+}
+
+function promoFromBackend(code, backendPromo) {
+  return {
+    code,
+    type: backendPromo.type === 'percent' ? 'pct' : 'flat',
+    value: Number(backendPromo.value) || 0,
+    discount: Number(backendPromo.discount || 0),
+    minOrder: backendPromo.min_order != null ? Number(backendPromo.min_order) : null,
+    maxDisc: backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null,
+    label: backendPromo.label || `${code} applied`,
+  };
+}
+
 function getOrderTotal() {
   const sub = STORE.cart.reduce((s, item) => {
     const p = PRODUCTS.find(p => p.id === item.id);
@@ -2342,20 +2383,25 @@ function getOrderTotal() {
   const mmUnits = [];
   STORE.cart.forEach(item => {
     const p = PRODUCTS.find(x => x.id === item.id); if (!p) return;
+    // Same unit value as the cart and checkout summary (and the server):
+    // a pack line is worth price x months, whether it names tierTabs or
+    // only tierIdx.
     let unit = p.salePrice || p.price || 0;
-    if (item.tierTabs) unit = (p.price || p.salePrice || 0) * (Number(item.tierTabs) / 15);
+    let months = null;
+    if (item.tierTabs != null) months = Number(item.tierTabs) / 15;
+    else if (item.tierIdx != null && typeof getProductTiers === 'function') {
+      const ts = getProductTiers(p);
+      months = (ts && ts[item.tierIdx] && ts[item.tierIdx].tabs) ? ts[item.tierIdx].tabs / 15 : null;
+    }
+    if (months && months > 0) unit = Number(p.price || 0) * months;
     for (let n = 0; n < Math.max(0, Math.trunc(Number(item.qty) || 0)); n++) mmUnits.push(unit);
   });
   mmUnits.sort((a,b) => a-b);
   let mixMatchDiscount = 0;
   for (let i=0; i + 3 < mmUnits.length; i += 4) mixMatchDiscount += mmUnits[i] || 0;
   mixMatchDiscount = Math.min(sub, mixMatchDiscount);
-  let disc = 0;
-  if (mixMatchDiscount <= 0 && typeof activePromoCode !== 'undefined' && activePromoCode) {
-    disc = Number.isFinite(Number(activePromoCode.discount)) ? Math.min(sub, Math.max(0, Number(activePromoCode.discount))) : (activePromoCode.type === 'pct' ? azPromoCap(Math.round(sub * activePromoCode.value / 100)) : azPromoCap(Math.min(activePromoCode.value, sub)));
-  } else if (mixMatchDiscount <= 0 && typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type === 'percent' ? Math.round(sub * appliedDiscount.value / 100) : appliedDiscount.value;
-  }
+  // Mix & Match is standalone: a live free item removes the coupon.
+  const disc = mixMatchDiscount > 0 ? 0 : promoDiscountFor(sub);
   const paidSubtotal = Math.max(0, sub - disc - mixMatchDiscount);
   const vita = vitaCheckoutInfo(paidSubtotal);
   const vitaOff = Math.min(paidSubtotal, Math.max(0, Number(vita.rupees) || 0));
@@ -2392,13 +2438,7 @@ function renderCheckoutSummary() {
   const tierOff = Math.max(0, mrpSub - sub);
 
   // Use activePromoCode (the working variable) — fix for promo not affecting price
-  let disc = 0;
-  if (typeof activePromoCode !== 'undefined' && activePromoCode) {
-    if (activePromoCode.type === 'pct') disc = azPromoCap(Math.round(sub * activePromoCode.value / 100));
-    else if (activePromoCode.type === 'flat') disc = azPromoCap(Math.min(activePromoCode.value, sub));
-  } else if (typeof appliedDiscount !== 'undefined' && appliedDiscount) {
-    disc = appliedDiscount.type==='percent' ? Math.round(sub*appliedDiscount.value/100) : appliedDiscount.value;
-  }
+  let disc = promoDiscountFor(sub);
 
   // ── MIX & MATCH (display only) ──────────────────────────────────────
   // Mirrors mixAndMatchDiscount() in server.js: every 4 units, the cheapest
@@ -5668,11 +5708,17 @@ async function applyPromoCode() {
   // the legacy local map inert so deleted or inactive codes cannot be used.
 
   // ALL real codes come from backend (Supabase coupons table via admin)
-  const subtotal = STORE.getSubtotal ? STORE.getSubtotal() : 0;
+  const subtotal = cartPackSubtotal();
   const backendPromo = await validateCouponWithBackend(code, subtotal);
+  if (backendPromo && backendPromo.valid === false) {
+    status.innerHTML = '<div style="font-size:0.78rem;color:var(--red);margin-top:6px">❌ ' + esc(backendPromo.message || 'Invalid or expired code.') + '</div>';
+    activePromoCode = null;
+    if (typeof appliedDiscount !== 'undefined') appliedDiscount = null;
+    renderCheckoutSummary();
+    return;
+  }
   if (backendPromo) {
-    const type = backendPromo.type === 'percent' ? 'pct' : 'flat';
-    activePromoCode = { code, type, value: backendPromo.value, discount: Number(backendPromo.discount || 0), maxDisc: (backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null), label: backendPromo.label || `${code} applied` };
+    activePromoCode = promoFromBackend(code, backendPromo);
     status.innerHTML = `<div class="promo-badge">✅ ${esc(code)} applied — ${esc(activePromoCode.label)} <button class="promo-remove" onclick="removePromoCode()">✕</button></div>`;
     renderCheckoutSummary();
     showToast(`🏷️ Code ${code} applied!`);
@@ -5701,13 +5747,8 @@ function removePromoCode() {
 }
 
 function getPromoDiscount(subtotal) {
-  if (!activePromoCode) return 0;
-  // Capped like every other site. The side cart calls this one, and showed
-  // a larger discount than the cart and checkout did.
-  const cap = (typeof azPromoCap === 'function') ? azPromoCap : (x) => x;
-  if (activePromoCode.type === 'pct') return cap(Math.round(subtotal * activePromoCode.value / 100));
-  if (activePromoCode.type === 'flat') return cap(Math.min(activePromoCode.value, subtotal));
-  return 0;
+  // The side cart calls this one. Same formula as the cart and checkout.
+  return promoDiscountFor(subtotal);
 }
 
 // Show saved address bar on checkout page load for logged-in users

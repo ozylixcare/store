@@ -607,7 +607,7 @@ async function validateCouponWithBackend(code, subtotal, items) {
     const previewItems = Array.isArray(items) ? items :
       ((typeof STORE !== 'undefined' && Array.isArray(STORE.cart)) ? STORE.cart.map(function (item) {
         const p = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (x) { return x.id === item.id; });
-        return { id: item.id, name: p?.name || '', price: item.tierRate !== undefined ? item.tierRate : (p?.salePrice || p?.price || 0), qty: item.qty, tierTabs: item.tierTabs };
+        return { id: item.id, name: p?.name || '', price: item.tierRate !== undefined ? item.tierRate : (p?.salePrice || p?.price || 0), qty: item.qty, tierTabs: item.tierTabs, tierIdx: item.tierIdx };
       }) : []);
     const r = await fetchWithTimeout(`${API_BASE}/api/coupons/validate`, {
       method: 'POST',
@@ -616,7 +616,9 @@ async function validateCouponWithBackend(code, subtotal, items) {
     }, 5000);
     if (!r.ok) return null;
     const d = await r.json();
-    return d.valid ? d : null;
+    // Pass the server's reason through ("Min order ₹500 required", "Mix &
+    // Match is active…") instead of a generic "invalid or expired".
+    return d.valid ? d : { valid: false, message: d.message || '' };
   } catch(e) { return null; }
 }
 
