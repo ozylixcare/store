@@ -16,6 +16,7 @@ const context = vm.createContext({
   selectedTiers:{},pQty:1,currentPage:'product',
   STORE:{cart,save(){},addToCart(id,qty){cart.push({id,qty});}},
   showToast(){},showPtsToast(){},openSideCart(){},
+  cartAdds:[],_trackCartAdd(p,q){context.cartAdds.push([p.id,q]);},
 });
 vm.runInContext(auth.slice(auth.indexOf('function getProductTiers('),auth.indexOf('// "₹51.55"')),context);
 vm.runInContext(auth.slice(auth.indexOf('function addToCartWithTier('),auth.indexOf('// ── 10-Media Gallery')),context);
@@ -28,6 +29,7 @@ assert.equal(nodes.scProdPrice.textContent,'₹1,048');
 context.scQtyChange(2);context.scAddToCart();
 assert.equal(cart[0].qty,3,'sticky quantity applies to bundles');
 assert.equal(cart[0].tierTabs,30);assert.equal(cart[0].tierRate,1048);
+assert.deepEqual(context.cartAdds[0],[38,3],'tiered add-to-cart is reported to analytics');
 context.addToCartWithTier(38,2);assert.equal(cart[0].qty,5,'existing tier lines accumulate quantity');
 context.selectedTiers[38]=99;context.initStickyCart(context.PRODUCTS[0],true);
 assert.equal(nodes.scProdPrice.textContent,'₹2,097','invalid persisted tier falls back like the main price');
