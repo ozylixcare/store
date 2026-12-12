@@ -26,8 +26,8 @@ const ids = home['@graph'].map(n => n['@id']);
 assert.equal(new Set(ids).size, ids.length, 'no duplicate @id');
 assert.ok(home['@graph'].some(n => [].concat(n['@type']).includes('Organization')));
 assert.ok(home['@graph'].some(n => n['@type'] === 'WebSite'));
-assert.match(one(shell, /<meta property="og:image" content="([^"]*)">/), /ozylix-effervescent-lifestyle\.jpg$/);
-assert.ok(fs.existsSync(new URL('assets/ozylix-effervescent-lifestyle.jpg', root)));
+assert.match(one(shell, /<meta property="og:image" content="([^"]*)">/), /ozylix-share\.jpg$/);
+assert.ok(fs.existsSync(new URL('assets/ozylix-share.jpg', root)));
 
 // 3. Every SPA route answers with its own title, description, canonical and graph.
 const titles = new Set();

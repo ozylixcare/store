@@ -100,7 +100,7 @@ export async function handleApiRequest(request) {
       // endpoint issues it. The sign-in routes are listed explicitly; any
       // other public-host response that carries a JWT-shaped token next to a
       // user is converted the same way instead of leaking the credential.
-      const issuesSession = /^\/api\/auth\/(?:email-login|register|google|google-code|session)\/*$/i.test(decodedPath)
+      const issuesSession = /^\/api\/auth\/(?:email-login|register|google|google-code|session|password-reset\/confirm)\/*$/i.test(decodedPath)
         || (url.hostname !== 'back.ozylix.com' && typeof payload?.token === 'string' && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(payload.token));
       if (issuesSession && upstream.ok && typeof payload.token === 'string' && payload.user) {
         let claims;
