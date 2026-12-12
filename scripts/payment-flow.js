@@ -1,5 +1,12 @@
 // Checkout orchestration loads on checkout entry or payment return.
 (()=>{
+// Every value placed into markup below goes through h(). Product names come
+// from the catalogue, error text from the backend or a gateway, and order
+// references from the URL a gateway redirects back to: none of them is
+// markup, so none of them may be parsed as markup.
+function h(value) {
+  return String(value == null ? '' : value).replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+}
 function initiatePayment() {
   if (DELIVERY_POLICY && DELIVERY_POLICY.store_online === false) {
     showToast('The store is temporarily unavailable for new orders. Please try again shortly.', 'error');
@@ -61,7 +68,7 @@ function openPaymentGateway(orderId, total, sub, disc, ship, formData, btn, orig
     const price = item.tierRate !== undefined ? item.tierRate : (p.salePrice || p.price);
     const pack = item.tierTabs ? ` (${item.tierTabs} tabs)` : '';
     return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--st-muted-bg);font-size:.82rem">
-      <span style="color:var(--t-mid)">${p.name}${pack} × ${item.qty}</span>
+      <span style="color:var(--t-mid)">${h(p.name)}${h(pack)} × ${h(item.qty)}</span>
       <span style="font-weight:700;color:var(--f-mineral-d)">₹${(price * item.qty).toLocaleString('en-IN')}</span>
     </div>`;
   }).join('');
@@ -490,7 +497,7 @@ function showProcessingScreen(orderId, total, method) {
   el.innerHTML = `
     <div style="font-size:3.5rem;margin-bottom:20px;animation:cfSpin 1.2s linear infinite">${methodIcons[method] || '💳'}</div>
     <div style="font-size:1.3rem;font-weight:800;margin-bottom:8px">${method === 'cod' ? 'Placing COD Order' : 'Processing Payment'}</div>
-    <div style="font-size:.85rem;opacity:.7;margin-bottom:4px">₹${total.toLocaleString('en-IN')} via ${methodNames[method] || method}</div>
+    <div style="font-size:.85rem;opacity:.7;margin-bottom:4px">₹${total.toLocaleString('en-IN')} via ${h(methodNames[method] || method)}</div>
     <div style="font-size:.72rem;opacity:.5;margin-bottom:28px">Order: ${orderId}</div>
     <div style="width:240px;height:5px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden">
       <div id="cfPBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--st-ok-fg),var(--indigo));border-radius:100px;transition:width .4s ease"></div>
@@ -578,7 +585,7 @@ function showPaymentResult(state, opts) {
   el.id = 'payResultOverlay';
   el.onclick = function (e) { if (e.target === el) closePaymentResult(); };
 
-  const refHtml = opts.orderId ? `<div class="pay-result-ref">Order Ref: <strong>${opts.orderId}</strong></div>` : '';
+  const refHtml = opts.orderId ? `<div class="pay-result-ref">Order Ref: <strong>${h(opts.orderId)}</strong></div>` : '';
   const amountHtml = opts.total ? `<span style="font-weight:800;font-variant-numeric:tabular-nums">₹${Number(opts.total).toLocaleString('en-IN')}</span>` : '';
 
   const iconHtml = ok
@@ -593,28 +600,33 @@ function showPaymentResult(state, opts) {
     : friendlyPaymentError(opts.msg || (isCod ? 'We could not place your COD order.' : 'Your payment could not be completed.'), opts.method);
 
   const noteHtml = ok
-    ? (opts.note ? `<div class="pay-result-note">${opts.note}</div>` : '')
+    ? (opts.note ? `<div class="pay-result-note">${h(opts.note)}</div>` : '')
     : `<div class="pay-result-note">${isCod ? 'No payment was processed. Your cart is safe.' : (opts.refundNote || 'No money has been deducted from your account.')}</div>`;
 
   const supportWaNumber = (typeof window.getCustomerWhatsAppNumber === 'function')
     ? window.getCustomerWhatsAppNumber()
     : '919898582650';
+  // Built here and handed to the button as data, never spliced into an inline
+  // script: encodeURIComponent leaves quotes intact, so an order reference
+  // inside onclick="..." could otherwise end the string it sits in.
+  const waUrl = 'https://wa.me/' + String(supportWaNumber).replace(/\D/g, '') + '?text=' +
+    encodeURIComponent((isCod ? 'COD order failed' : 'Payment failed') + ' for order ' + (opts.orderId || '') + (opts.total ? ' amount ₹' + opts.total : '') + ', please help');
   const actionsHtml = ok
     ? `<button class="pay-result-btn pay-result-primary ok" onclick="closePaymentResult(); showPage('thankyou');">Continue to Order Confirmation →</button>
        <button class="pay-result-btn pay-result-secondary" onclick="closePaymentResult(); showPage('home');">Back to Home</button>`
     : `${isCod
        ? `<button class="pay-result-btn pay-result-primary fail" onclick="closePaymentResult(); initiateCOD();">🔄 Retry COD Order</button>`
        : `<button class="pay-result-btn pay-result-primary fail" onclick="closePaymentResult(); initiatePayment();">🔄 Retry Payment</button>`}
-       <button class="pay-result-btn pay-result-wa" onclick="window.open('https://wa.me/${supportWaNumber}?text=${encodeURIComponent((isCod ? 'COD order failed' : 'Payment failed') + ' for order ' + (opts.orderId || '') + (opts.total ? ' amount ₹' + opts.total : '') + ', please help')}', '_blank')">💬 WhatsApp Support</button>
+       <button class="pay-result-btn pay-result-wa" data-wa="${h(waUrl)}" onclick="window.open(this.dataset.wa, '_blank', 'noopener')">💬 WhatsApp Support</button>
        <button class="pay-result-btn pay-result-secondary" onclick="closePaymentResult(); showPage('cart');">← Back to Cart</button>
        <button class="pay-result-btn pay-result-secondary" onclick="closePaymentResult(); showPage('home');">Cancel & Continue Shopping</button>`;
 
   el.innerHTML = `<div class="pay-result-box">
     ${iconHtml}
-    <div class="pay-result-title">${title}</div>
+    <div class="pay-result-title">${h(title)}</div>
     ${amountHtml && ok ? `<div style="font-size:1.05rem;color:var(--t-hi);margin-bottom:12px">${amountHtml} paid</div>` : ''}
     ${refHtml}
-    <p class="pay-result-msg">${msg}</p>
+    <p class="pay-result-msg">${h(msg)}</p>
     ${noteHtml}
     <div class="pay-result-actions">${actionsHtml}</div>
   </div>`;

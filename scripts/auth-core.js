@@ -915,11 +915,27 @@ window.addEventListener('resize', function () {
   }, 150);
 });
 
+// Every add-to-cart path reports through here; measurement never breaks shopping.
+function _trackCartAdd(product, qty) {
+  try { if (typeof window !== 'undefined' && typeof window._trackAddToCart === 'function') window._trackAddToCart(product, qty); } catch (_) {}
+}
+
+// Search was wired for GA4, Meta and the first-party funnel (_trackSearch)
+// but nothing ever called it. Report one search per settled query, not per
+// keystroke.
+let _shopSearchTimer = null, _shopSearchTracked = '';
 function updateShopSearch(value) {
   shopQuery = String(value || '');
   const hint = document.getElementById('shopSearchHint');
   if (hint) hint.textContent = shopQuery.trim() ? 'Searching names, benefits, categories and tags…' : 'Search names, benefits, categories and tags.';
   applyFilters();
+  clearTimeout(_shopSearchTimer);
+  _shopSearchTimer = setTimeout(function () {
+    const term = shopQuery.trim().toLowerCase();
+    if (term.length < 2 || term === _shopSearchTracked) return;
+    _shopSearchTracked = term;
+    try { if (typeof window !== 'undefined' && typeof window._trackSearch === 'function') window._trackSearch(term); } catch (_) {}
+  }, 1200);
 }
 function clearShopSearch() {
   shopQuery = '';
@@ -1231,6 +1247,7 @@ function createCustomPack(productId) {
       });
     }
     STORE.save();
+    _trackCartAdd(p,1);
     showToast(`${p.name} — ${months}-month pack added to cart!`);
     typeof renderSideCart === "function" && renderSideCart();
     return;
@@ -1264,6 +1281,7 @@ function createCustomPack(productId) {
     });
   }
   STORE.save();
+  _trackCartAdd(p,1);
   showToast(`${p.name} — your ${months}-month custom pack (${wantTabs} tablets, ₹${Number(rate).toLocaleString('en-IN')}) added to cart!`);
   typeof renderSideCart === "function" && renderSideCart();
 }
@@ -1590,8 +1608,8 @@ function buildProductPage(p) {
   const pdEl=document.getElementById('productDetail'); if(pdEl) pdEl.innerHTML = `
     ${buildMediaGallery(p)}
     <div>
-      <div class="prod-brand">${p.brand}</div>
-      <h1 class="prod-title">${p.name}</h1>
+      <div class="prod-brand">${esc(p.brand)}</div>
+      <h1 class="prod-title">${esc(p.name)}</h1>
       <div class="prod-rating-row">${avg !== null ? stars(avg) : '<span class="review-ct" style="color:var(--gray)">No ratings yet</span>'} <span class="review-ct">(${REVIEWS_LOADED[p.id] ? rvs.length + ' reviews' : 'loading reviews…'})</span> <span class="write-rv" onclick="openProductReviews(true)">Write a Review</span></div>
       <div class="prod-price-block">
         <span class="prod-sale" id="dynSalePrice">&#x20B9;${displayRate.toLocaleString('en-IN')}</span>
@@ -1601,9 +1619,9 @@ function buildProductPage(p) {
       <div id="dynSaving" style="font-size:.8rem;color:var(--success);font-weight:600;margin-bottom:${tiers?'4px':'16px'}">
         ${displaySaving > 0 ? `&#x1F389; You save &#x20B9;${displaySaving.toLocaleString('en-IN')} on this pack!` : ''}
       </div>
-      ${tiers ? buildTierWidget(p) : (p.offer ? `<div class="prod-offer-line">&#x1F389; ${p.offer}</div>` : '')}
+      ${tiers ? buildTierWidget(p) : (p.offer ? `<div class="prod-offer-line">&#x1F389; ${esc(p.offer)}</div>` : '')}
       <div class="prod-stock">${Number(p.stock) <= 0 ? "Out of stock" : "&#x2705; In Stock (" + p.stock + " units)"}</div>
-      <p style="font-size:.88rem;color:var(--gray);line-height:1.8;margin-bottom:20px;">${p.description}</p>
+      <p style="font-size:.88rem;color:var(--gray);line-height:1.8;margin-bottom:20px;">${esc(p.description)}</p>
       ${!tiers ? `<div class="qty-wrap"><button class="qty-btn" onclick="chQty(-1)">&#x2212;</button><span class="qty-num" id="pQtyDisp">1</span><button class="qty-btn" onclick="chQty(1)">+</button></div>` : ''}
       ${buildKeyStatChips(p)}
       <button class="add-cart-btn" id="addCartBtn" ${Number(p.stock) <= 0 ? "disabled" : ""} data-tier="${tierIdx}" onclick="addToCartWithTier(${p.id})">&#x1F6D2; Add to Cart</button>
@@ -1623,8 +1641,8 @@ function buildProductPage(p) {
         ${tiers ? `<button class="tab" onclick="switchTab(this,'pricing')">&#x1F4CB; Pricing</button>` : ''}
       </div>
       <div class="tab-content active" id="tab-desc">
-        <p style="font-size:.88rem;color:var(--t-mid);line-height:1.8;">${p.description}</p>
-        <div style="background:var(--green-wash);border-radius:10px;padding:18px;margin-top:16px;"><div style="font-weight:700;font-size:.88rem;margin-bottom:10px;">&#x1F4CB; How to Use</div><p style="font-size:.83rem;color:var(--gray);line-height:1.75;">${p.howToUse}</p></div>
+        <p style="font-size:.88rem;color:var(--t-mid);line-height:1.8;">${esc(p.description)}</p>
+        <div style="background:var(--green-wash);border-radius:10px;padding:18px;margin-top:16px;"><div style="font-weight:700;font-size:.88rem;margin-bottom:10px;">&#x1F4CB; How to Use</div><p style="font-size:.83rem;color:var(--gray);line-height:1.75;">${esc(p.howToUse)}</p></div>
       </div>
       <div class="tab-content" id="tab-ingr">
         <div style="font-size:.88rem;line-height:1.8;color:var(--t-mid);">
@@ -1826,6 +1844,9 @@ function addToCartWithTier(productId, quantity) {
     });
   }
   STORE.save();
+  // Tiered products never reached STORE.addToCart, so GA4, Meta, the
+  // first-party funnel and the behaviour engine saw almost no add-to-cart.
+  _trackCartAdd(p,qty);
   const packLabel = physicalPacks === 1
     ? `1 pack (${tier.tabs} tabs)`
     : `${physicalPacks} packs (${tier.tabs} tabs)`;
@@ -2238,6 +2259,7 @@ function addUpsellToCart(productId) {
   var existing = STORE.cart.find(function(i){ return i.id === productId && i.tierIdx === undefined; });
   if (existing) { existing.qty++; } else { STORE.cart.push({id:productId, qty:1}); }
   STORE.save(); STORE.updateCartUI();
+  _trackCartAdd(p,1);
   showToast('&#x1F33F; ' + p.name + ' added!', 'success');
   setTimeout(function(){ renderCart(); }, 300);
 }
@@ -2365,8 +2387,13 @@ function getOrderTotal() {
 function generateOrderId() {
   // Matches the "AVC-########" format used everywhere else
   // (invoice numbers, order tracking, thank-you page placeholder).
+  // Math.random is predictable and gave only 89 values per millisecond; use
+  // the platform CSPRNG so references cannot be guessed or easily collide.
+  // The server must still reject a reference that already exists.
   const ts  = Date.now().toString().slice(-6);
-  const rnd = Math.floor(10 + Math.random() * 89);
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  const rnd = 10 + (buf[0] % 90);
   return 'AVC-' + ts + rnd;
 }
 
@@ -5668,7 +5695,7 @@ async function applyPromoCode() {
   if (backendPromo) {
     const type = backendPromo.type === 'percent' ? 'pct' : 'flat';
     activePromoCode = { code, type, value: backendPromo.value, discount: Number(backendPromo.discount || 0), maxDisc: (backendPromo.max_discount != null ? Number(backendPromo.max_discount) : null), label: backendPromo.label || `${code} applied` };
-    status.innerHTML = `<div class="promo-badge">✅ ${code} applied — ${activePromoCode.label} <button class="promo-remove" onclick="removePromoCode()">✕</button></div>`;
+    status.innerHTML = `<div class="promo-badge">✅ ${esc(code)} applied — ${esc(activePromoCode.label)} <button class="promo-remove" onclick="removePromoCode()">✕</button></div>`;
     renderCheckoutSummary();
     showToast(`🏷️ Code ${code} applied!`);
     return;
@@ -7140,14 +7167,14 @@ function vitaRenderRecs(ids, reasons) {
     any = true;
     const price = p.salePrice || p.price;
     const img = p.image || (p.image2 || '');
-    wrap.innerHTML += `<div class="vita-rec-card" data-product-id="${p.id}" onclick="openProduct(${p.id})">
-      ${img ? `<img class="vita-rec-img" src="${img}" alt="${p.name}" loading="lazy" decoding="async">` : `<div class="vita-rec-img"></div>`}
+    wrap.innerHTML += `<div class="vita-rec-card" data-product-id="${Number(p.id)}" onclick="openProduct(${Number(p.id)})">
+      ${img ? `<img class="vita-rec-img" src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : `<div class="vita-rec-img"></div>`}
       <div class="vita-rec-info">
-        <div class="vita-rec-name">${p.name}</div>
+        <div class="vita-rec-name">${esc(p.name)}</div>
         <div class="vita-rec-reason">${(reasons[i]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
       </div>
-      <div class="vita-rec-price">${price ? '₹'+price : ''}</div>
-      <button class="vita-rec-add" onclick="event.stopPropagation();STORE.addToCart(${p.id});showToast('Added to cart 🌿')">Add</button>
+      <div class="vita-rec-price">${price ? '₹'+esc(price) : ''}</div>
+      <button class="vita-rec-add" onclick="event.stopPropagation();STORE.addToCart(${Number(p.id)});showToast('Added to cart 🌿')">Add</button>
     </div>`;
   });
   if (!any) return;

@@ -36,13 +36,32 @@ export async function handleApiRequest(request) {
     if (origin && origin !== url.origin) return privateResponse('Origin not allowed',403);
     if (request.headers.get('Sec-Fetch-Site') === 'cross-site') return privateResponse('Origin not allowed',403);
   }
-  if (path === '/api/auth/logout' && request.method === 'POST') return new Response(null,{status:204,headers:{'Cache-Control':'no-store','Set-Cookie':'__Host-ozylix_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'}});
+  if (path === '/api/auth/logout' && request.method === 'POST') {
+    // Clearing the cookie only forgets the credential in this browser; a copy
+    // taken earlier would stay valid until it expires. Tell the backend so it
+    // can revoke the session server-side. The browser is signed out whatever
+    // the backend answers, so a slow or failing backend never traps a customer.
+    const session = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)__Host-ozylix_session=([A-Za-z0-9_.-]{20,8192})(?:;|$)/);
+    if (session) {
+      try {
+        const revoke = await fetch(BACKEND + '/api/auth/logout', {
+          method:'POST', redirect:'manual', signal:AbortSignal.timeout(5000),
+          headers:{'Authorization':'Bearer '+session[1],'Origin':url.origin,'Content-Type':'application/json'}, body:'{}',
+        });
+        await revoke.body?.cancel();
+      } catch { /* sign-out below still completes */ }
+    }
+    return new Response(null,{status:204,headers:{'Cache-Control':'no-store','Set-Cookie':'__Host-ozylix_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'}});
+  }
   const headers = new Headers();
   for (const name of ['User-Agent','Accept','Content-Type','Authorization','Range','If-Range','X-Session-Id','X-Device-Id','X-Idempotency-Key','X-Payment-Session','X-Security-Version','X-Request-Id','X-Requested-With','X-Password-Proof']) {
     if (request.headers.has(name)) headers.set(name,request.headers.get(name));
   }
   // Only the edge reads the HttpOnly credential. The browser sends an opaque,
   // non-authorising session marker to preserve the app's existing UI contract.
+  // The marketing service is a separate system: customer credentials and
+  // payment proofs never travel to it, whatever the browser sends.
+  if (tracking) for (const name of ['Authorization','X-Payment-Session','X-Password-Proof']) headers.delete(name);
   const marker = headers.get('Authorization') || '';
   if (marker.startsWith('Bearer cookie.')) {
     const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)__Host-ozylix_session=([A-Za-z0-9_.-]{20,8192})(?:;|$)/);
@@ -77,7 +96,13 @@ export async function handleApiRequest(request) {
     // in public catalogue/content JSON without changing the data contract.
     if (upstream.headers.get('Content-Type')?.includes('application/json')) {
       const payload = publicMedia(await upstream.json());
-      if (/^\/api\/auth\/(?:email-login|register|google|google-code|session)\/*$/i.test(decodedPath) && upstream.ok && typeof payload.token === 'string' && payload.user) {
+      // A bearer token must never reach storefront JavaScript, whichever
+      // endpoint issues it. The sign-in routes are listed explicitly; any
+      // other public-host response that carries a JWT-shaped token next to a
+      // user is converted the same way instead of leaking the credential.
+      const issuesSession = /^\/api\/auth\/(?:email-login|register|google|google-code|session)\/*$/i.test(decodedPath)
+        || (url.hostname !== 'back.ozylix.com' && typeof payload?.token === 'string' && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(payload.token));
+      if (issuesSession && upstream.ok && typeof payload.token === 'string' && payload.user) {
         let claims;
         try { claims=JSON.parse(atob(payload.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); } catch { return privateResponse('Session verification failed',502); }
         if (claims.role || !claims.id || !claims.email || !Number.isFinite(claims.exp)) return privateResponse('Session verification failed',502);

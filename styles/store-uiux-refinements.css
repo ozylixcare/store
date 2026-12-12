@@ -1,0 +1,490 @@
+/* Ozylix shared UI refinements — calm hierarchy, generous touch areas, restrained depth. */
+html body {
+  --gutter: clamp(18px, 4vw, 48px);
+  --ui-bg: #faf8f6;
+  --ui-surface: #fff;
+  --ui-soft: #f1e6e2;
+  --ui-line: #e5dadd;
+  --ui-ink: #30262b;
+  --ui-muted: #74636b;
+  --ui-accent: #8e2333;
+  color: var(--ui-ink);
+  font-size: 15px;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+html body :is(.container, .page-header, .shop-header) {
+  scroll-margin-top: 96px;
+}
+html body .container { max-width: 1240px; }
+html body :is(p, li) { line-height: 1.7; }
+html body :is(h1, h2, h3, h4, .section-title) { text-wrap: balance; }
+html body :is(.page-header, .shop-header) { padding-block: clamp(30px, 5vw, 56px) clamp(24px, 3vw, 36px); }
+html body :is(.page-header, .shop-header) p { max-width: 62ch; font-size: 15px; line-height: 1.7; }
+html body .section { padding-block: clamp(48px, 6vw, 80px); }
+html body .sec-head { gap: 16px 24px; margin-bottom: clamp(22px, 3vw, 32px); }
+html body .section-title { font-size: clamp(28px, 3.3vw, 42px); line-height: 1.14; }
+html body .section-subtitle { font-size: 14px; line-height: 1.7; }
+
+/* A flat, quiet surface with a single soft edge keeps content ahead of decoration. */
+html body :is(.product-card, .cat-card, .cat-card-sm, .promo-card, .blog-card,
+  .cert-card, .trust-tile, .fizz-counter, .faq-item, .contact-card, .about-card) {
+  border-color: var(--ui-line);
+  box-shadow: 0 2px 12px rgba(48, 38, 43, .045);
+}
+html body :is(.cart-items-box, .cart-summary-box, .checkout-form, .checkout-section,
+  .ck-section, .auth-box, .rv-card, .rv-form) {
+  box-shadow: 0 2px 12px rgba(48, 38, 43, .035);
+}
+
+/* Primary actions stay unmistakable; secondary actions stay quiet. */
+html body :is(.btn-primary, .btn-outline, .btn-secondary, .btn-gold, .btn-qadd,
+  .btn-wishlist, .btn-buynow, .add-cart-btn, .buy-now-btn, .checkout-btn,
+  .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn,
+  .filter-toggle, .filter-drawer-apply, .footer-nl button, .auth-btn) {
+  min-height: 44px;
+  padding-block: 11px;
+  line-height: 1.25;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease,
+    color .18s ease, box-shadow .18s ease;
+}
+html body :is(.btn-wishlist, .qty-btn, .sc-qty-btn, .b-qty-btn,
+  .nav-icon-btn, .app-topbar-btn, .sc-close, .app-menu-close,
+  .filter-drawer-close, .wa-close-popup, .auth-close) {
+  min-width: 44px;
+  min-height: 44px;
+}
+html body .product-card :is(.btn-qadd, .btn-wishlist) { min-height: 44px; }
+html body .product-card .btn-wishlist { width: 44px; min-width: 44px; }
+html body .product-card .btn-buynow { min-height: 44px; }
+html body .app-nav-label { font-size: .67rem; line-height: 1.2; }
+html body :is(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+html body :is(button, a, [role="button"]):disabled,
+html body [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+html body textarea { min-height: 120px; }
+
+/* Restrained feedback, only where a real pointer hover is available. */
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.btn-primary, .btn-outline, .btn-secondary, .btn-gold,
+    .btn-qadd, .btn-buynow, .add-cart-btn, .buy-now-btn, .checkout-btn,
+    .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn):hover {
+    transform: translateY(-1px);
+  }
+  html body :is(.product-card, .cat-card, .cat-card-sm, .blog-card):hover {
+    box-shadow: 0 8px 22px rgba(48, 38, 43, .075);
+  }
+}
+html body :is(button, a, [role="button"]):active { transform: scale(.985); }
+html body :is(.btn-primary, .btn-gold, .add-cart-btn, .buy-now-btn, .checkout-btn,
+  .btn-buynow, .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn) {
+  background-color: var(--ui-accent);
+}
+html body :is(.btn-outline, .btn-secondary) { border-color: var(--ui-line); }
+
+@media (max-width: 1024px) {
+  html body { --gutter: clamp(16px, 4vw, 24px); }
+  html body .app-topbar-btn { width: 44px; height: 44px; }
+  html body .app-nav-item { min-height: 52px; }
+  html body .app-bottom-nav { padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body #page-product .product-page { gap: 28px; }
+}
+
+@media (max-width: 700px) {
+  html body { font-size: 15px; }
+  html body .section { padding-block: 48px; }
+  html body .section-title { font-size: clamp(27px, 7vw, 32px); }
+  html body .section-subtitle { font-size: 14px; }
+  html body .section-label { font-size: 10px; letter-spacing: .14em; }
+  html body .sec-head { align-items: flex-start; gap: 10px 14px; margin-bottom: 22px; }
+  html body .page-header p { font-size: 14px; }
+  html body #page-product .product-page { gap: 22px; }
+  html body #page-product :is(.add-cart-btn, .buy-now-btn) { min-height: 48px; padding-inline: 14px; }
+  html body .product-card .p-brand { font-size: 9px; }
+  html body .product-card .p-name { font-size: 13px; line-height: 1.45; }
+  html body .product-card .p-rating { font-size: 10px; }
+  html body .product-card .tier-offer-tag { font-size: 9px; }
+  html body .product-card .btn-buynow { min-height: 42px; font-size: 11px; }
+  html body :is(.footer-nl, .form-row, .contact-actions) { flex-wrap: wrap; }
+  html body .footer-nl :is(input, button) { min-width: 0; }
+}
+
+@media (max-width: 380px) {
+  html body { --gutter: 14px; }
+  html body .section { padding-block: 40px; }
+  html body .app-nav-label { font-size: 9px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html body :is(.app-topbar, .app-bottom-nav, .app-menu-overlay,
+    .side-cart-overlay, .wa-chat-popup, .mobile-menu) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  html body *, html body *::before, html body *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   COHESION PASS · 2026-12-11
+   One set of tokens for the storefront (mirrored in the marketing
+   panel), and fixes for the places where earlier layers disagreed:
+   text set in tabular figures, invisible checkboxes, filled buttons
+   whose label matched their fill, a rainbow of card accents that had
+   nothing to do with the brand, and uneven section rhythm.
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  /* Colour: crimson from the mark, a plum-black ink, warm neutrals. */
+  --oz-brand:        #C0394A;
+  --oz-brand-strong: #8E2333;
+  --oz-brand-soft:   #F7E9EB;
+  --oz-ink:          #16121A;
+  --oz-text:         #30262B;
+  --oz-muted:        #74636B;
+  --oz-bg:           #FAF8F6;
+  --oz-surface:      #FFFFFF;
+  --oz-soft:         #F1E6E2;
+  --oz-line:         #E5DADD;
+  --oz-ok:     #2F6B41;  --oz-ok-bg:     #E6F1E8;
+  --oz-warn:   #8A5E12;  --oz-warn-bg:   #FBEEDA;
+  --oz-danger: #A32B3C;  --oz-danger-bg: #FBE7E9;
+
+  /* Spacing: a 4px base, doubling past 16. */
+  --oz-space-1: 4px;  --oz-space-2: 8px;  --oz-space-3: 12px; --oz-space-4: 16px;
+  --oz-space-5: 24px; --oz-space-6: 32px; --oz-space-7: 48px; --oz-space-8: 64px;
+  --oz-section: clamp(48px, 6vw, 80px);
+
+  /* Radii: three sizes and a pill. */
+  --oz-r-sm: 10px; --oz-r-md: 16px; --oz-r-lg: 22px; --oz-r-pill: 999px;
+
+  /* Type scale (Jost display, Schibsted Grotesk text). */
+  --oz-fs-xs: 12px; --oz-fs-sm: 13.5px; --oz-fs-base: 15px; --oz-fs-md: 17px;
+  --oz-fs-lg: 20px; --oz-fs-xl: clamp(22px, 2.2vw, 26px);
+  --oz-fs-2xl: clamp(27px, 3.3vw, 42px);
+  --oz-label-track: .14em;
+
+  --oz-shadow-1: 0 1px 2px rgba(48,38,43,.05), 0 2px 10px rgba(48,38,43,.04);
+  --oz-shadow-2: 0 10px 26px rgba(48,38,43,.08);
+}
+/* Older layers keep their own names; point them all at the same values. */
+html body {
+  --ui-bg: var(--oz-bg); --ui-surface: var(--oz-surface); --ui-soft: var(--oz-soft);
+  --ui-line: var(--oz-line); --ui-ink: var(--oz-text); --ui-muted: var(--oz-muted);
+  --ui-accent: var(--oz-brand-strong);
+  --paper: var(--oz-bg); --bg: var(--oz-bg);
+  --indigo: var(--oz-brand); --indigo-lo: var(--oz-brand-strong);
+  --t-hi: var(--oz-ink); --t-mid: #5A5060; --t-low: var(--oz-muted);
+  --edge: var(--oz-line);
+  background: var(--oz-bg);
+}
+
+/* Tabular figures off. In Schibsted Grotesk the tnum feature also gives
+   commas, full stops and colons a figure-wide box, so running text read
+   "like this , with gaps ." and prices read "₹1 ,345". Only bare digit
+   counters keep fixed-width figures, so they don't jitter while counting. */
+html body *:not(.qty-num):not(.ck-qty-num):not(.b-qty-val):not(.sc-qty-val):not(.kpi-val) {
+  font-variant-numeric: normal !important;
+}
+
+/* Native checkboxes, radios and range sliders. A global
+   `appearance:none` on every input left the shop filters, privacy
+   choices and price slider with nothing to see. */
+html body input:is([type="checkbox"], [type="radio"]):not(.ret-item *) {
+  -webkit-appearance: auto; appearance: auto;
+  width: 18px; height: 18px; min-height: 18px; flex: none; margin: 0;
+  accent-color: var(--oz-brand-strong); cursor: pointer;
+}
+html body input[type="range"] {
+  -webkit-appearance: auto; appearance: auto;
+  accent-color: var(--oz-brand-strong); background: transparent;
+  width: 100%; min-height: 24px; cursor: pointer;
+}
+html body .f-opt { display: flex; align-items: center; gap: 10px; }
+html body .oz-privacy-box label, html body #ozPrivacyBox label { display: flex; align-items: center; gap: 10px; }
+
+/* Filled actions: white label on crimson, always. One base rule set the
+   label to the accent colour and a later one filled the button with the
+   same accent, so "Chat with Vita Now" had invisible text. */
+html body :is(.btn-primary, .btn-gold, .add-cart-btn, .buy-now-btn, .checkout-btn,
+  .btn-buynow, .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn) {
+  color: #fff;
+  background-image: none;
+  border-color: transparent;
+}
+html body :is(.btn-primary, .btn-gold, .add-cart-btn, .buy-now-btn, .checkout-btn,
+  .btn-buynow, .promo-card-cta, .b-add-btn, .upsell-add, .sc-checkout-btn):is(:disabled, [aria-disabled="true"]) {
+  opacity: .55;
+}
+
+/* Mix & Match list: the "+ Add" control was squeezed into a 34px circle,
+   and the product badge stretched across the whole row. */
+html body .b-add-btn {
+  width: auto; min-width: 76px; padding-inline: 16px;
+  border-radius: var(--oz-r-pill); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+html body .b-prod-badge {
+  display: inline-flex; width: fit-content; max-width: 100%;
+  padding: 2px 8px; margin-top: 4px; border-radius: var(--oz-r-pill);
+  font-size: 10px; line-height: 1.5; letter-spacing: .04em;
+}
+html body .b-prod-cat { letter-spacing: .08em; font-size: 10.5px; color: var(--oz-muted); }
+
+/* Card accents: one brand family instead of sky / sage / fern / harbour /
+   clay rotating by position. The 3px coloured caps went with them. */
+html body :is(.cat-card, .cat-card-sm, .cert-card, .value-card, .rt-card, .fizz-counter):nth-child(n) {
+  --card-accent: var(--oz-brand);
+}
+html body :is(.cat-card, .cat-card-sm, .cert-card, .value-card, .pkg-card, .rt-card)::before,
+html body .fizz-counter::after { display: none; }
+html body :is(.cat-card .ci, .cat-card-sm .ci, .cat-card .cat-icon, .cert-card .cert-ico, .value-card .value-ico) {
+  color: var(--oz-brand-strong);
+  background: var(--oz-brand-soft);
+  box-shadow: none;
+}
+html body :is(.ci, .cat-icon, .cert-ico, .value-ico) svg { width: 22px; height: 22px; }
+html body .cat-card .cat-icon svg { width: 26px; height: 26px; }
+html body .cat-go { color: var(--oz-brand-strong); font-weight: 600; }
+html body .fizz-counter:nth-child(n) .fc-num { color: var(--oz-ink); }
+html body :is(.section-label, .cf-section-label, .sec-overline) {
+  color: var(--oz-brand-strong);
+  letter-spacing: var(--oz-label-track);
+}
+
+/* Trust tiles: line icons in place of emoji, readable labels. */
+html body .trust-grid .trust-tile { padding: 18px 10px; border-radius: var(--oz-r-md); }
+html body .trust-grid .trust-tile .tt-ico {
+  display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 10px;
+  border-radius: 50%; color: var(--oz-brand-strong); background: var(--oz-brand-soft);
+  font-size: 0;
+}
+html body .trust-grid .trust-tile .tt-ico svg { width: 20px; height: 20px; }
+html body .trust-grid .trust-tile .tt-lbl { display: block; font-size: 12.5px; line-height: 1.45; color: var(--oz-text); font-weight: 500; }
+@media (hover: hover) { html body .trust-grid .trust-tile:hover { transform: translateY(-2px); } }
+
+/* Footer social: line icons, not emoji. */
+html body .soc-link { display: inline-grid; place-items: center; color: var(--oz-text); font-size: 0; }
+html body .soc-link svg { width: 18px; height: 18px; }
+html body .soc-link:hover { color: var(--oz-brand-strong); }
+
+/* Shop sidebar Mix & Match card: the template layer gives it a pale
+   wash, but the text underneath was still white. Dark text on the wash. */
+html body #page-shop .mm-side-card { color: var(--oz-text); border-color: var(--oz-line); }
+html body #page-shop .mm-side-card .mm-side-title { color: var(--oz-ink); }
+html body #page-shop .mm-side-card .mm-side-sub { color: var(--oz-muted); opacity: 1; }
+html body #page-shop .mm-side-card .mm-side-cta { color: var(--oz-brand-strong); font-weight: 600; }
+
+/* Product "Know Your Product" cards: the admin-only "Upload creative"
+   prompt was showing to shoppers over the placeholder icon. */
+html body .edu-card .edu-awaiting { display: none; }
+html body .edu-card-media.edu-builtin-0 {
+  background: linear-gradient(160deg, var(--oz-brand-soft), var(--oz-soft));
+}
+html body .edu-card-media.edu-builtin-0 .edu-ico { filter: none; opacity: .9; }
+
+/* Section rhythm: one vertical step for every home and content section,
+   instead of 70 / 78 / 80 / 86 / 100px stacked on each other. */
+html body #page-home :is(.section, .bundle-builder, .certs, .refer-section,
+  .influencer-section, .vita-home-section, .vitapoints-home, #igSection) {
+  padding-block: var(--oz-section);
+}
+html body #page-home .promoHeroWrap, html body #promoHeroWrap { padding-block: var(--oz-space-4) var(--oz-space-6); }
+
+/* Product card: one quiet text link, two clear actions. */
+html body .product-card .p-name { color: var(--oz-ink); }
+html body .product-card .p-brand { color: var(--oz-brand-strong); letter-spacing: .1em; }
+html body .product-card .shop-now-link, html body .product-card .p-shop-link { color: var(--oz-muted); }
+
+@media (max-width: 700px) {
+  html body .trust-grid .trust-tile { padding: 14px 6px; }
+  html body .trust-grid .trust-tile .tt-ico { width: 34px; height: 34px; margin-bottom: 6px; }
+  html body .trust-grid .trust-tile .tt-lbl { font-size: 11px; }
+  html body .b-add-btn { min-width: 64px; padding-inline: 12px; }
+}
+
+/* ══ ACCOUNT, CART, CHECKOUT, CONFIRMATION · 2026-12-11 ═════════════ */
+
+/* Panel headings take focus for screen readers when a section opens.
+   They are not controls, so no ring (it was drawn in the old green). */
+html body [tabindex="-1"]:focus:not(:focus-visible),
+html body #page-account .account-panel-title:focus { outline: none; }
+
+/* Account navigation: the line icons already used on mobile replace the
+   emoji on desktop too. */
+@media (min-width: 701px) {
+  html body #page-account .account-nav-item .desktop-account-icon { display: none; }
+  html body #page-account .account-nav-item .mobile-rail-icon {
+    display: block; width: 20px; height: 20px; color: var(--oz-brand-strong);
+  }
+  html body #page-account .account-nav-item.active .mobile-rail-icon { color: var(--oz-brand-strong); }
+}
+
+/* Order cards: one action style, brand-coloured primary, even grid on phones. */
+html body #page-account .order-total { font-weight: 700; letter-spacing: -.01em; color: var(--oz-ink); }
+html body #page-account .order-track-btn[onclick^="openProductReview"] {
+  background: var(--oz-brand-strong) !important; color: #fff !important;
+}
+html body #page-account .order-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+html body #page-account .order-actions > button { border-radius: var(--oz-r-pill); white-space: nowrap; }
+@media (max-width: 700px) {
+  html body #page-account .order-footer { flex-direction: column; align-items: stretch; gap: 14px; }
+  html body #page-account .order-actions { display: grid; grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  html body #page-account .order-actions > button { width: 100%; padding-inline: 10px; }
+  html body #page-account .order-actions > button[onclick^="openProductReview"] { grid-column: 1 / -1; }
+}
+
+/* Cart rows: a real remove control instead of a 14px emoji. */
+html body #page-cart .ci-remove {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; min-height: 36px;
+  border-radius: 50%; font-size: 15px; line-height: 1; padding: 0;
+  background: var(--oz-surface); box-shadow: inset 0 0 0 1px var(--oz-line);
+}
+html body #page-cart .ci-remove:hover { box-shadow: inset 0 0 0 1px var(--oz-brand); }
+html body #page-cart .cart-row { align-items: center; }
+
+/* Cart cross-sell box: was amber on amber with a heavy red rule. */
+html body #page-cart div[style*="var(--st-warn-bg)"][style*="var(--seal)"] {
+  background: var(--oz-surface) !important;
+  border: 1px solid var(--oz-line) !important;
+  border-radius: var(--oz-r-lg) !important;
+}
+html body #page-cart span[style*="background:var(--seal)"] {
+  background: var(--oz-brand-soft) !important; color: var(--oz-brand-strong) !important;
+  white-space: nowrap; letter-spacing: .06em;
+}
+html body #page-cart div[id^="upsell_"] {
+  background: var(--oz-bg) !important; border-color: var(--oz-line) !important;
+}
+html body :is(#page-cart, #page-checkout) input:is([placeholder*="CODE"], [placeholder*="code"])::placeholder {
+  text-transform: none; letter-spacing: normal;
+}
+
+/* Checkout: cross-sell copy stacked, totals in the text face. */
+html body #page-checkout .upsell-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html body #page-checkout .upsell-pitch { font-size: 12px; color: var(--oz-muted); }
+html body #page-checkout .upsell-label { font-weight: 600; color: var(--oz-ink); }
+html body :is(#page-checkout, #page-cart) .checkout-btn { background-image: none; }
+
+/* Order confirmation: brand ring, quiet notes, line-icon steps. */
+html body #page-thankyou .ty-ring { box-shadow: 0 0 0 8px var(--oz-brand-soft); border-radius: 50%; }
+html body #page-thankyou .ty-check-circle { stroke: var(--oz-brand); }
+html body #page-thankyou .ty-check-mark { stroke: var(--oz-brand-strong); }
+html body #page-thankyou .ty-notes {
+  background: var(--oz-surface); color: var(--oz-text);
+  border: 1px solid var(--oz-line); box-shadow: none;
+}
+html body #page-thankyou .ty-notes svg, html body #page-thankyou .ty-step svg { color: var(--oz-brand-strong); }
+html body #page-thankyou .ty-step .ty-step-ico {
+  display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto;
+  border-radius: 50%; background: var(--oz-brand-soft);
+}
+html body #page-thankyou .ty-step.ty-todo .ty-step-ico { background: var(--oz-soft); }
+html body #page-thankyou .ty-step.ty-todo svg { color: var(--oz-muted); }
+
+/* ══ ABOUT & B2B · 2026-12-11 ═══════════════════════════════════════ */
+html body #page-about :is(.team-card, .ab-card, .value-card):nth-child(n) { --card-accent: var(--oz-brand); }
+html body #page-about :is(.ab-card-ico, .value-ico) {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  color: var(--oz-brand-strong); background: var(--oz-brand-soft); box-shadow: none; font-size: 0;
+}
+html body #page-about :is(.ab-card-ico, .value-ico) svg { width: 22px; height: 22px; }
+/* Six cards: three per row on desktop instead of four and an orphaned two. */
+@media (min-width: 900px) {
+  html body #page-about :is(.ab-grid, .values-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+html body #page-about :is(.ab-card, .value-card) {
+  align-items: flex-start; text-align: left; padding: 24px;
+  background: var(--oz-surface); border: 1px solid var(--oz-line); box-shadow: var(--oz-shadow-1);
+}
+html body #page-about .value-card .value-ico { margin-bottom: 14px; }
+
+html body #page-about .team-head { background: linear-gradient(160deg, var(--oz-brand-soft), var(--oz-surface)); }
+html body #page-about .team-avatar {
+  font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: .02em;
+  color: #fff; background: linear-gradient(150deg, var(--oz-brand), var(--oz-brand-strong)); box-shadow: none;
+}
+html body #page-about .team-role { color: var(--oz-brand-strong); box-shadow: inset 0 0 0 1px var(--oz-line); }
+html body #page-about .team-tags span { background: var(--oz-bg); color: var(--oz-text); border: 1px solid var(--oz-line); }
+
+html body #page-about .ab-hero-well {
+  color: var(--oz-brand-strong);
+  background: linear-gradient(160deg, var(--oz-brand-soft), var(--oz-soft));
+}
+html body #page-about .ab-hero-well span { opacity: 1; font-size: 0; }
+html body #page-about .ab-hero-well svg { width: 34px; height: 34px; }
+html body #page-about .ab-hero-well small { color: var(--oz-text); }
+
+html body #page-about .ab-cert-tick { color: var(--oz-brand-strong); font-size: 0; }
+html body #page-about .ab-cert-tick svg { width: 18px; height: 18px; }
+html body #page-about .ab-contact-ico {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  color: var(--oz-brand-strong); background: var(--oz-brand-soft);
+}
+
+/* B2B / partnerships: a card that matches the rest of the page, and the
+   enquiry buttons in the brand colour rather than fern and clay. */
+html body #about-partnerships { background: var(--oz-bg) !important; }
+html body #about-partnerships .about-contact-grid {
+  padding: clamp(24px, 4vw, 44px); border-radius: var(--oz-r-lg);
+  background: var(--oz-surface); border: 1px solid var(--oz-line); box-shadow: var(--oz-shadow-1);
+}
+html body #about-partnerships .about-contact-grid > div:last-child {
+  background: var(--oz-bg) !important; border-color: var(--oz-line) !important;
+}
+html body #about-partnerships a { color: var(--oz-brand-strong) !important; }
+html body #page-about button[onclick^="openWhatsApp"],
+html body #page-about button[onclick*="capabilities"] {
+  min-height: 46px; padding: 12px 22px !important; border-radius: var(--oz-r-pill) !important;
+  font-weight: 600 !important;
+}
+html body #page-about button[onclick^="openWhatsApp('Hello Ozylix! I would like to discuss a B2B"],
+html body #page-about button[onclick*="capabilities"] {
+  background: var(--oz-brand-strong) !important; color: #fff !important; box-shadow: none !important;
+}
+html body #page-about button[onclick^="openWhatsApp('Hello! I have"] {
+  background: var(--oz-surface) !important; color: var(--oz-brand-strong) !important;
+  box-shadow: inset 0 0 0 1px var(--oz-line) !important;
+}
+html body #page-about .about-timeline :is(.at-dot, .at-line)::before { background: var(--oz-brand); }
+
+/* Cart: the small "COD charge" row is the shipping fee that applies when
+   paying on delivery (it replaces Shipping, it is not added on top). Say so. */
+#page-cart .sum-row[style*="font-size:.78rem"] > span:first-child{font-size:0}
+#page-cart .sum-row[style*="font-size:.78rem"] > span:first-child::after{content:"Shipping if paying by COD";font-size:.78rem}
+
+/* Depth. Cards stay still (motion is off by design in product-cutouts.css);
+   depth comes from a soft two-layer shadow that deepens on hover, tinted
+   with the brand so it reads warm rather than grey. */
+:root{
+  --oz-depth-1:0 1px 2px rgba(22,18,26,.05),0 6px 18px -10px rgba(142,35,51,.18);
+  --oz-depth-2:0 2px 4px rgba(22,18,26,.06),0 18px 38px -18px rgba(142,35,51,.30);
+}
+html body :is(#page-home,#page-shop,#page-wishlist) .products-grid .product-card .p-img-wrap{
+  box-shadow:inset 0 0 0 1px rgba(142,35,51,.08),inset 0 1px 0 rgba(255,255,255,.7),var(--oz-depth-1);
+  transition:box-shadow .3s cubic-bezier(.16,1,.3,1)}
+.cat-grid-new .cat-card,.cert-grid .cert-card{box-shadow:var(--oz-depth-1)}
+@media (hover:hover) and (pointer:fine){
+  html body :is(#page-home,#page-shop,#page-wishlist) .products-grid .product-card:hover .p-img-wrap{
+    box-shadow:inset 0 0 0 1px rgba(142,35,51,.12),inset 0 1px 0 rgba(255,255,255,.7),var(--oz-depth-2)}
+  .cat-grid-new .cat-card:hover,.cert-grid .cert-card:hover{box-shadow:var(--oz-depth-2)}
+}
+.nav-logo img{filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

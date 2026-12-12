@@ -191,14 +191,36 @@ function mergeBackendProducts(backendProducts, options = {}) {
     return [];
   };
 
+  // Catalogue data is rendered by many templates, not all of which escape it.
+  // Clean it once, here, where it enters the store: short labels are plain
+  // text and never need markup characters, and media must be a real https or
+  // same-origin URL. A compromised or mistaken admin edit therefore cannot
+  // turn a product name or image into script on every customer's screen.
+  const plainText = v => typeof v === 'string' ? v.replace(/[<>"`\u0000-\u001f\u007f]/g, '').trim() : v;
+  const safeMediaUrl = v => {
+    if (typeof v !== 'string') return null;
+    const raw = v.trim();
+    if (!raw || /["'<>`\s\\]/.test(raw)) return null;
+    if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+    try { return new URL(raw).protocol === 'https:' ? raw : null; } catch (_) { return null; }
+  };
+
   backendProducts.forEach(bp => {
     bp.id = parseInt(bp.id);
+    ['name','brand','badge','offer_text','offer','category','pack_unit'].forEach(key => { if (key in bp) bp[key] = plainText(bp[key]); });
+    ['tags','key_ingredients','seo_keywords'].forEach(key => {
+      let value = bp[key];
+      if (typeof value === 'string' && /^\s*\[/.test(value)) { try { value = JSON.parse(value); } catch (_) {} }
+      if (Array.isArray(value)) bp[key] = value.map(item => typeof item === 'string' ? plainText(item) : item);
+      else if (typeof value === 'string') bp[key] = plainText(value);
+    });
+    ['image','image2','image3','image4','image5'].forEach(key => { if (key in bp && bp[key]) bp[key] = safeMediaUrl(bp[key]) || ''; });
     const normalizeMedia = items => items.map(item => {
-      const url = typeof item === 'string' ? item : item && item.url;
+      const url = safeMediaUrl(typeof item === 'string' ? item : item && item.url);
       if (typeof url !== 'string' || !url.trim()) return null;
       return { ...(typeof item === 'object' ? item : {}), url: url.trim(),
         type: item.type === 'video' ? 'video' : mediaTypeFromUrl(url),
-        thumb: typeof item.thumb === 'string' ? item.thumb : url.trim() };
+        thumb: safeMediaUrl(item && item.thumb) || url.trim() };
     }).filter(Boolean).slice(0, 10);
     let backendMedia = normalizeMedia(parseArr(bp.media));
     if (!backendMedia.length) backendMedia = normalizeMedia(parseArr(bp.images));
@@ -1061,7 +1083,7 @@ function ensureOzylixModules() {
   if (_featureLoaderPending) return _featureLoaderPending;
   _featureLoaderPending = new Promise((resolve,reject)=>{
     const script = document.createElement('script');
-    script.src = '/scripts/module-loader.js?v=20261012-1';
+    script.src = '/scripts/module-loader.js?v=20261211-security';
     script.onload = ()=>window.OzylixModules ? resolve(window.OzylixModules) : reject(new Error('Feature loader unavailable'));
     script.onerror = ()=>{script.remove();reject(new Error('Could not load features'));};
     document.head.appendChild(script);
@@ -1286,7 +1308,7 @@ function ozylixReadCenterEntries(){try{var r=localStorage.getItem(OZYLIX_NOTIFIC
 function ozylixWriteCenterEntries(a){try{localStorage.setItem(OZYLIX_NOTIFICATION_STORE,JSON.stringify(a.slice(0,40)))}catch(e){}}
 function ozylxSaveCenterEntry(i){var a=ozylixReadCenterEntries(),m=String(i.msg||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();if(!m)return;a=a.filter(function(x){return x.id!==i.id});a.unshift({id:String(i.id||('note-'+Date.now())),icon:String(i.icon||'✨'),message:m,cta:String(i.cta||''),url:String(i.url||''),createdAt:new Date().toISOString(),read:false});ozylixWriteCenterEntries(a);updateNotificationCenterBadge()}
 function updateNotificationCenterBadge(){var n=ozylixReadCenterEntries().filter(function(x){return !x.read}).length;['mobileNotificationBadge','desktopNotificationBadge'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.textContent=n>9?'9+':String(n);e.style.display=n?'grid':'none'})}
-function renderNotificationCenter(){var e=document.getElementById('notificationCenterList');if(!e)return;var a=ozylixReadCenterEntries();if(!a.length){e.innerHTML='<div class="notification-center-empty"><h3>You are all caught up</h3><p>No saved updates yet. We will keep helpful offer, review and wellness reminders here when they are relevant to you.</p><button class="btn-primary" type="button" onclick="showPage(\'shop\')">Explore products</button></div>';updateNotificationCenterBadge();return}e.innerHTML=a.map(function(x){var t=x.createdAt?new Date(x.createdAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';return '<article class="notification-center-card '+(x.read?'':'unread')+'"><span class="notification-center-icon" aria-hidden="true">'+esc(x.icon||'✨')+'</span><div class="notification-center-message"><strong>'+(x.read?'Update':'New update')+'</strong>'+esc(x.message)+'<span class="notification-center-time">'+esc(t)+'</span></div><button class="btn-secondary" type="button" onclick="openSavedNotification(\''+esc(x.id)+'\')">'+(x.cta?esc(x.cta):'Open')+'</button></article>'}).join('');updateNotificationCenterBadge()}
+function renderNotificationCenter(){var e=document.getElementById('notificationCenterList');if(!e)return;var a=ozylixReadCenterEntries();if(!a.length){e.innerHTML='<div class="notification-center-empty"><h3>You are all caught up</h3><p>No saved updates yet. We will keep helpful offer, review and wellness reminders here when they are relevant to you.</p><button class="btn-primary" type="button" onclick="showPage(\'shop\')">Explore products</button></div>';updateNotificationCenterBadge();return}e.innerHTML=a.map(function(x){var t=x.createdAt?new Date(x.createdAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';return '<article class="notification-center-card '+(x.read?'':'unread')+'"><span class="notification-center-icon" aria-hidden="true">'+esc(x.icon||'✨')+'</span><div class="notification-center-message"><strong>'+(x.read?'Update':'New update')+'</strong>'+esc(x.message)+'<span class="notification-center-time">'+esc(t)+'</span></div><button class="btn-secondary" type="button" data-notification-id="'+esc(x.id)+'" onclick="openSavedNotification(this.dataset.notificationId)">'+(x.cta?esc(x.cta):'Open')+'</button></article>'}).join('');updateNotificationCenterBadge()}
 function openSavedNotification(id){var a=ozylixReadCenterEntries(),i=a.find(function(x){return x.id===id});if(!i)return;a.forEach(function(x){if(x.id===id)x.read=true});ozylixWriteCenterEntries(a);renderNotificationCenter();if(i.url){try{window.location.hash=i.url.replace(/^.*#/,'#')}catch(e){}}else showPage(i.cta&&/review/i.test(i.cta)?'account':'shop')}
 function markAllNotificationsRead(){var a=ozylixReadCenterEntries();a.forEach(function(x){x.read=true});ozylixWriteCenterEntries(a);renderNotificationCenter();showToast('Notification center marked as read.')}
 function openNotificationCenter(){showPage('notifications');renderNotificationCenter()}
@@ -1369,10 +1391,11 @@ var ozylxNotify = (function () {
 })();
 setTimeout(updateNotificationCenterBadge, 500);
 
+// Safe in element text AND quoted attribute values. The previous DOM-based
+// version escaped only & < >, so a value placed inside attr="..." (review
+// ids, notification ids, links) could close the attribute and add a handler.
 function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = (s == null) ? '' : String(s);
-  return d.innerHTML;
+  return String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 }
 
 function starCount(n) {

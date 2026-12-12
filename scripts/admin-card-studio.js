@@ -266,6 +266,19 @@
     if (!custom) { custom=document.createElement('button'); custom.type='button'; custom.className='dw-button'; custom.dataset.csCustomLayout='true'; custom.textContent='Custom sizes'; custom.title='Use your saved card widths and heights.'; custom.addEventListener('click',() => { endResize(false); state.settings.layout='custom'; toolbar(state); cardsOn(state.page).forEach(apply); pack(state.page); save(state); schedule(); }); fit.after(custom); }
     custom.setAttribute('aria-pressed',String(!auto));
     if (container.querySelector('[data-cs-manage]')) return;
+    const bar = container.parentElement;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'cs-layout-toggle dw-button';
+    toggle.textContent = 'Customize layout';
+    container.id = state.page.id + '-layout-tools';
+    toggle.setAttribute('aria-controls', container.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      const expanded = bar.classList.toggle('cs-layout-expanded');
+      toggle.setAttribute('aria-expanded', String(expanded));
+    });
+    bar.insertBefore(toggle, container);
     const manage = document.createElement('button'); manage.type='button'; manage.className='dw-button'; manage.dataset.csManage='true'; manage.textContent='Manage cards'; manage.addEventListener('click',() => openManager(state,manage));
     const add = document.createElement('button'); add.type='button'; add.className='dw-button'; add.dataset.csAdd='true'; add.textContent='Add card'; add.addEventListener('click',() => openAdd(state,add)); container.append(manage,add);
     const reset = state.page.querySelector('#dwReset,[data-aw-action="reset"]'); reset?.addEventListener('click',() => { cardsOn(state.page).forEach(card => { const id=idFor(card), label=labelNode(card); if (label && state.originals.has(id)) label.textContent=state.originals.get(id); }); state.settings.cards={}; state.settings.layout='auto'; save(state); schedule(); });

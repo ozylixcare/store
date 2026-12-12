@@ -325,3 +325,28 @@
   } catch (e) {}
 })();
 
+
+/* Keep fixed checkout values (Country = India) after an account reset.
+   resetAccountSession clears every checkout input, including readonly
+   fields that carry a fixed default, which left Country empty. */
+(function () {
+  function restoreFixed() {
+    document.querySelectorAll('#page-checkout input[readonly]').forEach(function (el) {
+      if (!el.value && el.defaultValue) el.value = el.defaultValue;
+    });
+  }
+  function wrap() {
+    var orig = window.resetAccountSession;
+    if (typeof orig !== 'function' || orig.__keepsFixed) return;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      restoreFixed();
+      return r;
+    };
+    wrapped.__keepsFixed = true;
+    window.resetAccountSession = wrapped;
+  }
+  wrap();
+  window.addEventListener('DOMContentLoaded', function () { wrap(); restoreFixed(); });
+  window.addEventListener('load', function () { wrap(); restoreFixed(); });
+})();

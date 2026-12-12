@@ -469,3 +469,254 @@ html body #page-faq a:focus-visible,html body #page-faq summary:focus-visible { 
  html body #page-faq .faq-detail-answer { padding:0 16px 18px; }
  html body #page-faq .faq-topic h2 { font-size:19px; }
 }
+
+/* ── Ozylix reference-matched mobile navigation ─────────────────────────
+   Full-width frosted strip; the selected destination uses the berry accent,
+   while all five actions remain unboxed. */
+@media (max-width: 700px) {
+  :root {
+    --store-tab-height: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html body .app-bottom-nav {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    align-items: stretch;
+    gap: 0;
+    border: 0;
+    border-top: 1px solid rgba(72, 62, 70, 0.10);
+    border-radius: 0;
+    background: rgba(250, 249, 250, 0.90) !important;
+    box-shadow: 0 -4px 16px rgba(72, 62, 70, 0.07);
+    backdrop-filter: blur(14px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
+  }
+
+  html body .app-bottom-nav .app-nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 4px 1px;
+    gap: 4px;
+    border: 0 !important;
+    border-radius: 0;
+    color: var(--t-low, #6b6570);
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: color 180ms ease, opacity 120ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Keep the shared liquid-button script from creating five separate glass cards. */
+  html body .app-bottom-nav .app-nav-item > .oz-button-glass {
+    display: none !important;
+  }
+
+  html body .app-bottom-nav .app-nav-item.active {
+    color: var(--indigo, #c0394a);
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body .app-bottom-nav .app-nav-item:active {
+    transform: none;
+    opacity: 0.72;
+  }
+
+  html body .app-bottom-nav .app-nav-item:focus-visible {
+    outline: 2px solid var(--indigo, #c0394a);
+    outline-offset: -3px;
+  }
+
+  html body .app-bottom-nav .app-nav-icon {
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  html body .app-bottom-nav .app-nav-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  html body .app-bottom-nav .app-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body .app-bottom-nav .app-nav-dot {
+    top: 2px;
+    right: 14%;
+  }
+}
+
+
+/* Checkout cleanup: keep one set of payment actions in the order summary. */
+@media (max-width: 1024px) {
+  html body.oz-checkout #ozPayBar {
+    display: none !important;
+  }
+
+  html body.oz-checkout #page-checkout {
+    padding-bottom: calc(var(--store-tab-height) + 22px) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  html body.oz-checkout #page-checkout .checkout-layout {
+    padding-bottom: 16px !important;
+  }
+
+  html body.oz-checkout #page-checkout #onlinePayBtn,
+  html body.oz-checkout #page-checkout #codBtn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-height: 58px !important;
+    margin-bottom: 8px !important;
+    padding: 10px 16px !important;
+    border-radius: 14px !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-sizing: border-box !important;
+    touch-action: manipulation;
+    transition: transform 150ms ease, box-shadow 150ms ease,
+      filter 150ms ease !important;
+  }
+
+  html body.oz-checkout #page-checkout #onlinePayBtn {
+    margin-top: 14px !important;
+    border: 1px solid transparent !important;
+    background: var(--indigo, #c0394a) !important;
+    color: #fff !important;
+    box-shadow: 0 5px 14px rgba(192, 57, 74, 0.20) !important;
+  }
+
+  html body.oz-checkout #page-checkout #codBtn {
+    margin-top: 0 !important;
+    border: 1px solid rgba(192, 57, 74, 0.22) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: var(--indigo, #c0394a) !important;
+    box-shadow: 0 3px 10px rgba(72, 62, 70, 0.08) !important;
+  }
+
+  html body.oz-checkout #page-checkout #codBtn > div {
+    text-align: left;
+    line-height: 1.2;
+  }
+
+  html body.oz-checkout #page-checkout #codBtnNote {
+    margin-top: 2px !important;
+    font-size: 0.68rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    opacity: 0.86 !important;
+  }
+
+  html body.oz-checkout #page-checkout #onlinePayBtn:active,
+  html body.oz-checkout #page-checkout #codBtn:active {
+    transform: scale(0.985);
+    filter: brightness(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body.oz-checkout #page-checkout #onlinePayBtn,
+  html body.oz-checkout #page-checkout #codBtn {
+    transition: none !important;
+  }
+}
+
+
+/* Checkout payment buttons: keep the same compact hierarchy on tablets and desktop. */
+@media (min-width: 701px) {
+  html body.oz-checkout #page-checkout #onlinePayBtn,
+  html body.oz-checkout #page-checkout #codBtn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-height: 58px !important;
+    margin-bottom: 8px !important;
+    padding: 10px 16px !important;
+    border-radius: 14px !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-sizing: border-box !important;
+    touch-action: manipulation;
+    transition: transform 150ms ease, box-shadow 150ms ease,
+      filter 150ms ease !important;
+  }
+
+  html body.oz-checkout #page-checkout #onlinePayBtn {
+    margin-top: 14px !important;
+    border: 1px solid transparent !important;
+    background: var(--indigo, #c0394a) !important;
+    color: #fff !important;
+    box-shadow: 0 5px 14px rgba(192, 57, 74, 0.20) !important;
+  }
+
+  html body.oz-checkout #page-checkout #codBtn {
+    margin-top: 0 !important;
+    border: 1px solid rgba(192, 57, 74, 0.22) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: var(--indigo, #c0394a) !important;
+    box-shadow: 0 3px 10px rgba(72, 62, 70, 0.08) !important;
+  }
+
+  html body.oz-checkout #page-checkout #codBtn > div {
+    text-align: left;
+    line-height: 1.2;
+  }
+
+  html body.oz-checkout #page-checkout #codBtnNote {
+    margin-top: 2px !important;
+    font-size: 0.68rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    opacity: 0.86 !important;
+  }
+}
+
+@media (min-width: 701px) and (hover: hover) {
+  html body.oz-checkout #page-checkout #onlinePayBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(192, 57, 74, 0.24) !important;
+  }
+
+  html body.oz-checkout #page-checkout #codBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(72, 62, 70, 0.12) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body.oz-checkout #page-checkout #onlinePayBtn,
+  html body.oz-checkout #page-checkout #codBtn {
+    transition: none !important;
+  }
+
+  html body.oz-checkout #page-checkout #onlinePayBtn:hover,
+  html body.oz-checkout #page-checkout #codBtn:hover,
+  html body.oz-checkout #page-checkout #onlinePayBtn:active,
+  html body.oz-checkout #page-checkout #codBtn:active {
+    transform: none !important;
+    filter: none !important;
+  }
+}

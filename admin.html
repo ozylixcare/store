@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ozylix Admin">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://accounts.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://sdk.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src https://back.ozylix.com 'self' data: blob: https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co https://i.ibb.co https://ozylix.imgbb.com https://images.unsplash.com; media-src 'self' blob: https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co; connect-src 'self' https://backend-s7ih.onrender.com https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co https://accounts.google.com https://www.googleapis.com https://analytics.google.com https://sdk.cashfree.com http://localhost:* http://127.0.0.1:*; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://accounts.google.com https://cdnjs.cloudflare.com https://sdk.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src https://back.ozylix.com 'self' data: blob: https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co https://i.ibb.co https://ozylix.imgbb.com https://images.unsplash.com; media-src 'self' blob: https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co; connect-src 'self' https://backend-s7ih.onrender.com https://syayxfxyqnnvmvrjoxyw.supabase.co https://frwsjgrrtzhjfflcdjjs.supabase.co https://wyvpuafzirwlwweifzao.supabase.co https://accounts.google.com https://www.googleapis.com https://analytics.google.com https://sdk.cashfree.com; frame-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Ozylix — Admin Backoffice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -183,9 +183,9 @@
   <link rel="stylesheet" href="styles/admin-reference-os.min.css?v=20261008-behaviour">
   <link rel="stylesheet" href="styles/admin-palettes.min.css?v=20260930-2">
   <link rel="stylesheet" href="styles/admin-mobile-fix.css?v=20260930-2">
-  <link rel="stylesheet" href="styles/admin-bento.css?v=20261008-3">
+  <link rel="stylesheet" href="styles/admin-bento.css?v=20261211-palette">
   <link rel="stylesheet" href="styles/admin-workspace.css?v=20261014-scroll">
-  <link rel="stylesheet" href="styles/admin-panel-workspace.css?v=20261014-tables">
+  <link rel="stylesheet" href="styles/admin-panel-workspace.css?v=20261210-admin-ui">
   <link rel="stylesheet" href="styles/admin-card-studio.css?v=20261014-packed">
 <link rel="stylesheet" href="styles/liquid-buttons.css?v=20261022-glass-neo">
 <style>
@@ -209,13 +209,8 @@
   } catch (e) {}
 })();
 </script>
-<!-- Deferred, and moved up from the body. As a body-position sync script it
-     blocked the parser mid-document; deferred scripts run in document order,
-     so sitting here still guarantees window.supabase exists before
-     admin-core.js executes. -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" integrity="sha384-/E7xfJz9bbCsrwJAbrt9CO5JB1REPVQjuSrQT4Cpz2BQBocDVsGLB2/VMAEzYaf+" crossorigin="anonymous"></script>
-<script defer src="scripts/admin-core.min.js?v=20261017-media-1"></script>
-<script defer src="scripts/admin-api.min.js?v=20261013-engine-completion"></script>
+<script defer src="scripts/admin-core.min.js?v=20261212-save-window"></script>
+<script defer src="scripts/admin-api.min.js?v=20261212-save-window"></script>
 <script defer src="scripts/store-templates.js?v=20261010-device-templates"></script>
 <script defer src="scripts/admin-ui.min.js?v=20261014-2"></script>
 <script defer src="scripts/admin-seo.js?v=20260930-2"></script>
@@ -223,7 +218,7 @@
 <script defer src="scripts/admin-bento.js?v=20261008-behaviour"></script>
 <script defer src="scripts/admin-workspace.js?v=20261014-1"></script>
 <script defer src="scripts/admin-panel-workspace.js?v=20261014-2"></script>
-<script defer src="scripts/admin-card-studio.js?v=20261014-packed"></script>
+<script defer src="scripts/admin-card-studio.js?v=20261210-admin-ui"></script>
 
 
 <!-- ══════════════ LOGIN ══════════════ -->
@@ -255,7 +250,7 @@
 
   <div class="login-wrap">
     <div class="login-logo">
-      <div class="logo-mark"><img src="assets/ozylix-logo.png" alt="Ozylix" onerror="this.style.display='none';this.parentNode.textContent='🌿'"></div>
+      <div class="logo-mark"><img src="assets/ozylix-logo-refined.png" alt="Ozylix" onerror="this.style.display='none';this.parentNode.textContent='🌿'"></div>
       <span class="login-title">Ozylix</span>
       <span class="login-sub">Admin Backoffice</span>
     </div>
@@ -363,7 +358,7 @@
 <header class="topbar">
   <button class="hamburger-btn" aria-label="Navigation menu" aria-controls="adminMoreMenu" aria-expanded="false" onclick="if(window.matchMedia('(max-width: 900px)').matches){openAdminMoreMenu()}else{toggleSidebar()}">☰</button>
   <a href="#" class="topbar-logo">
-    <div class="logo-icon"><img src="assets/ozylix-logo.png" alt="Ozylix" onerror="this.style.display='none';this.parentNode.textContent='🌿'"></div>
+    <div class="logo-icon"><img src="assets/ozylix-logo-refined.png" alt="Ozylix" onerror="this.style.display='none';this.parentNode.textContent='🌿'"></div>
     <span class="logo-name">Ozylix <span class="logo-badge">ADMIN</span></span>
   </a>
   <div class="topbar-search">
@@ -1072,11 +1067,11 @@
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;">
         <div id="homeThumbPreview" style="width:112px;height:112px;border:1px dashed var(--edge);border-radius:14px;background:var(--sub-1);display:grid;place-items:center;overflow:hidden;color:var(--text3);font-size:0.7rem;text-align:center;">No thumbnail</div>
         <div style="display:flex;flex-direction:column;gap:7px;">
-          <button class="btn-secondary" type="button" onclick="triggerHomeThumbnailUpload()">Upload homepage image / video</button>
-          <button class="btn-secondary" type="button" onclick="toggleHomeThumbnailSelector()">Choose from Media Gallery</button>
-          <button class="btn-primary" type="button" id="saveHomeThumbBtn" onclick="saveHomeThumbnail()" style="display:none;">Save Homepage Media</button>
+          <button class="btn btn-secondary" type="button" onclick="triggerHomeThumbnailUpload()">Upload homepage image / video</button>
+          <button class="btn btn-secondary" type="button" onclick="toggleHomeThumbnailSelector()">Choose from Media Gallery</button>
+          <button class="btn btn-primary" type="button" id="saveHomeThumbBtn" onclick="saveHomeThumbnail()" style="display:none;">Save Homepage Media</button>
           <div id="homeThumbSaveStatus" style="font-size:0.7rem;color:var(--text3);">No homepage thumbnail saved</div>
-          <button class="btn-secondary" type="button" id="clearHomeThumbBtn" onclick="clearHomeThumbnail()" style="display:none;">Remove thumbnail</button>
+          <button class="btn btn-secondary" type="button" id="clearHomeThumbBtn" onclick="clearHomeThumbnail()" style="display:none;">Remove thumbnail</button>
           <div style="font-size:0.68rem;color:var(--text3);max-width:260px;line-height:1.45;">Used only by homepage Featured and New Arrivals cards. Images and short videos are supported; it does not change the Shop gallery or product-detail images.</div>
         </div>
       </div>
@@ -2087,9 +2082,9 @@
     </div>
   </div>
   <div class="card" style="margin-bottom:16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <div class="cal-month-header">
       <div class="card-title" id="calMonthLabel" style="font-family:var(--display);font-size:1.05rem;">—</div>
-      <div style="display:flex;gap:10px;font-size:0.72rem;color:var(--text3);">
+      <div class="cal-month-legend">
         <span><span class="badge-dot" style="background:#60a5fa;display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;"></span>Delivery</span>
         <span><span class="badge-dot" style="background:var(--gold-text);display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;"></span>Manufacturing</span>
         <span><span class="badge-dot" style="background:var(--green-text);display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;"></span>Reminder</span>
@@ -3754,7 +3749,7 @@ body.role-admin #azRoleBanner{display:block}
 
   <script defer src="scripts/admin-advanced-v3.js?v=20261008-behaviour"></script>
 
-<script defer src="scripts/store-motion.js?v=20261022-glass-neo"></script>
+<script defer src="scripts/store-motion.js?v=20261211-reveal"></script>
 <script defer src="scripts/admin-media-workspace.min.js?v=20261018-rebuild-2"></script>
 </body>
 </html>

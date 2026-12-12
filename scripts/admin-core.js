@@ -343,12 +343,34 @@ async function apiFetch(path, opts={}) {
   // or approval button cannot accidentally bypass the gate anymore.
   if (writeMethod && protectedPath && !exemptPath && !proof && !opts.__skipPasswordGate) {
     if (typeof confirmCriticalAction !== 'function') throw new Error('Save-password confirmation is unavailable — reload the admin panel');
-    const actionName = `${method} ${String(path).split('?')[0]}`;
-    return confirmCriticalAction(`Authorize ${actionName}? This change requires your separate save password.`, async function(confirmedProof){
-      const nextOpts = { ...opts, __skipPasswordGate: true, headers: { ...suppliedHeaders, 'X-Password-Proof': confirmedProof } };
-      delete nextOpts.__skipPasswordGate;
-      return apiFetch(path, nextOpts);
+    const withProof = function(p){
+      const next = { ...opts };
+      delete next.__skipPasswordGate;
+      if (typeof Headers !== 'undefined' && suppliedHeaders instanceof Headers) {
+        const h = new Headers(suppliedHeaders); h.set('X-Password-Proof', p); next.headers = h;
+      } else {
+        next.headers = { ...suppliedHeaders, 'X-Password-Proof': p };
+      }
+      return next;
+    };
+    // 1. Inside the save window: reuse the password typed a moment ago.
+    const cached = typeof azCachedProof === 'function' ? azCachedProof() : null;
+    if (cached) {
+      const r = await apiFetch(path, withProof(cached));
+      if (!(await azIsProofRefusal(r))) return r;
+      azForgetProof(); // expired, signed out elsewhere, or a destructive action that needs a fresh one
+    }
+    // 2. One dialog at a time: writes fired together wait for the open one and reuse its proof.
+    if (__proofPrompt) {
+      await __proofPrompt; // a cancel here cancels the waiting writes too
+      const shared = azCachedProof();
+      if (shared) return apiFetch(path, withProof(shared));
+    }
+    const prompt = confirmCriticalAction('Enter your save password to save this change. You won\u2019t be asked again for the next few minutes.', function(confirmedProof){
+      return apiFetch(path, withProof(confirmedProof));
     });
+    __proofPrompt = prompt;
+    try { return await prompt; } finally { if (__proofPrompt === prompt) __proofPrompt = null; }
   }
   if (!authToken) throw new Error('Sign in to access the admin panel.');
   let requestToken = authToken;
@@ -7088,7 +7110,7 @@ async function loadAITeamSnapshot() {
   try {
     const r = await fetch(`${API}/api/owner/ai/snapshot`, { headers: { 'Authorization': 'Bearer ' + authToken } });
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+    if (!r.ok || d?.totalOrders == null) throw new Error('Snapshot unavailable');
     const fmtINR = v => '₹' + (Math.round(v) || 0).toLocaleString('en-IN');
     const items = [
       { label: 'Total Revenue', value: fmtINR(d.totalRevenue), icon: '💰' },
@@ -7104,11 +7126,11 @@ async function loadAITeamSnapshot() {
       <div class="kpi" style="padding:10px;">
         <span class="kpi-ico">${it.icon}</span>
         <div class="kpi-label" style="margin-top:4px;">${it.label}</div>
-        <div class="kpi-val" style="font-size:1.05rem;">${it.value}</div>
+        <div class="kpi-val" style="font-size:1.05rem;">${esc(it.value ?? '—')}</div>
       </div>`).join('');
     box.dataset.filled = '1';
   } catch (e) {
-    box.innerHTML = `<div style="color:var(--text3);font-size:0.8rem;grid-column:1/-1;text-align:center;padding:10px;">Snapshot unavailable (${e.message}) — ask an agent instead.</div>`;
+    box.innerHTML = `<div style="color:var(--text3);font-size:0.8rem;grid-column:1/-1;text-align:center;padding:10px;">Snapshot unavailable. Select Refresh to try again.</div>`;
   }
 }
 
