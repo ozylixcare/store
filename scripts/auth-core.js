@@ -6515,18 +6515,19 @@ function updateBundleSummary(){
   Object.keys(bundleQty).forEach(id=>{if(!isStoreProductActive(PRODUCTS.find(p=>p.id===Number(id))))delete bundleQty[id];});
   const ids=Object.keys(bundleQty).map(Number);
   const sel=ids.map(id=>PRODUCTS.find(p=>p.id===id)).filter(isStoreProductActive);
-  const lines=sel.map(p=>({p,qty:bundleQty[p.id]||1}));
+  // The builder adds single packs via STORE.addToCart, regardless of the
+  // tier last selected on the product page.
+  const lines=sel.map(p=>({p,qty:bundleQty[p.id]||1,unitPrice:Number(p.salePrice||p.price)}));
   const nUnits=lines.reduce((s,l)=>s+l.qty,0);
-  // Unit prices: a line's per-unit price is the product's chosen tier rate
-  // (default tier when none selected), matching what the cart will charge.
-  const prices=[];const sub=lines.reduce((s,l)=>{const p=l.p;const tiers=typeof getProductTiers==='function'?getProductTiers(p):null;const rate=(tiers&&tiers[currentTierIdx(p,tiers)])?tiers[currentTierIdx(p,tiers)].rate:(p.salePrice||p.price);for(let i=0;i<l.qty;i++)prices.push(rate);return s+rate*l.qty;},0);
+  const prices=lines.flatMap(({qty,unitPrice})=>Array(qty).fill(unitPrice));
+  const sub=lines.reduce((subtotal,{qty,unitPrice})=>subtotal+unitPrice*qty,0);
   const mm=mmPreview(prices);
   const sav=Math.min(mm.saving,sub);
   const tot=sub-sav;
   const box=document.getElementById('bundleItemsBox');
   if(box)box.innerHTML=nUnits===0
     ?'<div class="bundle-empty-hint">No products selected yet<\/div>'
-    :lines.map(l=>'<div class="b-item-chip"><span class="b-item-name">'+esc(l.p.name)+' × '+l.qty+'<\/span><button class="b-rm-btn" onclick="bundleQtySet('+l.p.id+',0)" aria-label="Remove">✕<\/button><span class="b-item-price">₹'+((l.p.salePrice||l.p.price)*l.qty)+'<\/span><\/div>').join('');
+    :lines.map(l=>'<div class="b-item-chip"><span class="b-item-name">'+esc(l.p.name)+' × '+l.qty+'<\/span><button class="b-rm-btn" onclick="bundleQtySet('+l.p.id+',0)" aria-label="Remove">✕<\/button><span class="b-item-price">₹'+(l.unitPrice*l.qty)+'<\/span><\/div>').join('');
   const s_=document.getElementById('bundleSubtotal'),t=document.getElementById('bundleTotal'),
         dr=document.getElementById('bundleDiscountRow'),dl=document.getElementById('bundleDiscountLabel'),
         dv=document.getElementById('bundleDiscountVal'),sb=document.getElementById('bundleSavingsBanner');
