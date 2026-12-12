@@ -3976,6 +3976,8 @@ function showAuthSuccess(msg) {
 function switchAuthTab(tab) {
   emailAuthVersion++;
   resetSignupVerification();
+  const resetPanel = document.getElementById('resetPasswordForm');
+  if (resetPanel) resetPanel.hidden = true;
   clearAuthMessages();
   const register = tab === 'register';
   ['login', 'register'].forEach(name => {
@@ -5585,9 +5587,134 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 })();
 
+// Forgot password: emailed six-digit code, then a new password. The server
+// answers the same way whether or not the address has an account, so the
+// copy here never says "we found your account".
+let resetChallenge = null;
+const RESET_PANEL_HTML = '<div class="auth-form-group" id="resetEmailStep">'
+  + '<p class="signup-otp-copy">Enter the email you sign in with. We will send a six-digit code to reset your password.</p>'
+  + '<label class="auth-label" for="resetEmail">Email Address</label>'
+  + '<input class="auth-input" type="email" id="resetEmail" placeholder="Your email address" autocomplete="email" inputmode="email">'
+  + '<button class="auth-btn" type="button" id="resetSendBtn">Send reset code →</button></div>'
+  + '<div id="resetCodeStep" hidden><p class="signup-otp-copy">If an account uses <strong id="resetEmailShown"></strong>, a code is on its way. It expires in 5 minutes.</p>'
+  + '<div class="auth-form-group"><label class="auth-label" for="resetCode">Reset code</label>'
+  + '<input class="auth-input" id="resetCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000"></div>'
+  + '<div class="auth-form-group"><label class="auth-label" for="resetPassword">New password</label>'
+  + '<input class="auth-input" type="password" id="resetPassword" placeholder="8+ characters, upper/lowercase &amp; number" autocomplete="new-password"></div>'
+  + '<button class="auth-btn" type="button" id="resetConfirmBtn">Set new password →</button>'
+  + '<div class="auth-link"><button class="btn-secondary" type="button" id="resetResendBtn">Request a new code</button></div></div>'
+  + '<div class="auth-link"><button class="auth-text-btn" type="button" id="resetBackBtn">Back to sign in</button></div>';
+
+function _resetPanel() {
+  let panel = document.getElementById('resetPasswordForm');
+  if (panel) return panel;
+  const login = document.getElementById('loginForm');
+  if (!login) return null;
+  panel = document.createElement('div');
+  panel.id = 'resetPasswordForm';
+  panel.hidden = true;
+  panel.innerHTML = RESET_PANEL_HTML;
+  login.parentNode.insertBefore(panel, login.nextSibling);
+  panel.querySelector('#resetSendBtn').addEventListener('click', requestPasswordReset);
+  panel.querySelector('#resetEmail').addEventListener('keydown', e => { if (e.key === 'Enter') requestPasswordReset(); });
+  panel.querySelector('#resetConfirmBtn').addEventListener('click', confirmPasswordReset);
+  panel.querySelector('#resetPassword').addEventListener('keydown', e => { if (e.key === 'Enter') confirmPasswordReset(); });
+  panel.querySelector('#resetResendBtn').addEventListener('click', () => {
+    if (resetChallenge && Date.now() < resetChallenge.resendAt) { showAuthError('Please wait 60 seconds before requesting another code.'); return; }
+    requestPasswordReset();
+  });
+  panel.querySelector('#resetBackBtn').addEventListener('click', closeForgotPassword);
+  return panel;
+}
+
 function showForgotPassword() {
+  emailAuthVersion++;
   clearAuthMessages();
-  showAuthError('Password reset is not available yet. You can sign in with Google if it uses the same account email.');
+  const panel = _resetPanel();
+  if (!panel) return;
+  resetChallenge = null;
+  document.getElementById('loginForm').style.display = 'none';
+  panel.hidden = false;
+  panel.querySelector('#resetEmailStep').hidden = false;
+  panel.querySelector('#resetCodeStep').hidden = true;
+  const email = panel.querySelector('#resetEmail');
+  email.value = (document.getElementById('loginEmail')?.value || '').trim();
+  const title = document.getElementById('authModalTitle');
+  if (title) title.textContent = 'Reset your password';
+  email.focus();
+}
+
+function closeForgotPassword() {
+  const panel = document.getElementById('resetPasswordForm');
+  if (!panel || panel.hidden) return;
+  resetChallenge = null;
+  ['resetCode', 'resetPassword'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  switchAuthTab('login');
+}
+
+async function requestPasswordReset() {
+  if (emailAuthPending) return;
+  clearAuthMessages();
+  const email = (document.getElementById('resetEmail')?.value || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthError('Please enter a valid email address.'); return; }
+  const version = emailAuthVersion;
+  const button = document.getElementById('resetSendBtn');
+  emailAuthPending = true;
+  if (button) { button.disabled = true; button.textContent = 'Sending code…'; }
+  try {
+    const res = await fetchWithTimeout(API_BASE + '/api/auth/password-reset/request', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }),
+    }, 20000);
+    const data = await res.json().catch(() => ({}));
+    if (version !== emailAuthVersion) return;
+    if (!res.ok || !data.pending_otp || typeof data.nonce !== 'string') throw new Error(data.error || 'Password reset is temporarily unavailable.');
+    resetChallenge = { email, nonce: data.nonce, resendAt: Date.now() + 60000 };
+    document.getElementById('resetEmailStep').hidden = true;
+    document.getElementById('resetCodeStep').hidden = false;
+    document.getElementById('resetEmailShown').textContent = email;
+    document.getElementById('resetCode').value = '';
+    showAuthSuccess('Check your inbox and spam folder for the code.');
+    document.getElementById('resetCode').focus();
+  } catch (e) {
+    if (version === emailAuthVersion) showAuthError(e.name === 'AbortError' ? 'Sending the code timed out. Please try again in a minute.' : e.message);
+  } finally {
+    emailAuthPending = false;
+    if (button) { button.disabled = false; button.textContent = 'Send reset code →'; }
+  }
+}
+
+async function confirmPasswordReset() {
+  if (emailAuthPending || !resetChallenge) return;
+  clearAuthMessages();
+  const code = (document.getElementById('resetCode')?.value || '').trim();
+  const password = document.getElementById('resetPassword')?.value || '';
+  if (!/^[0-9]{6}$/.test(code)) { showAuthError('Enter the six-digit code from your email.'); return; }
+  if (password.length < 8 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+    showAuthError('Use at least 8 characters, with uppercase, lowercase and a number.'); return;
+  }
+  const version = emailAuthVersion, challenge = resetChallenge;
+  const button = document.getElementById('resetConfirmBtn');
+  emailAuthPending = true;
+  if (button) { button.disabled = true; button.textContent = 'Saving…'; }
+  try {
+    const res = await fetchWithTimeout(API_BASE + '/api/auth/password-reset/confirm', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: challenge.email, nonce: challenge.nonce, code, password }),
+    }, 20000);
+    const data = await res.json().catch(() => ({}));
+    if (version !== emailAuthVersion || resetChallenge !== challenge) return;
+    if (!res.ok) throw new Error(data.error || 'Could not reset your password.');
+    document.getElementById('resetPassword').value = '';
+    resetChallenge = null;
+    switchAuthTab('login');
+    finishEmailSession(data);
+    showToast('Password changed. Other devices have been signed out.');
+  } catch (e) {
+    if (version === emailAuthVersion) showAuthError(e.name === 'AbortError' ? 'This took too long. Try signing in with your new password; if it does not work, request a new code.' : e.message);
+  } finally {
+    emailAuthPending = false;
+    if (button) { button.disabled = false; button.textContent = 'Set new password →'; }
+  }
 }
 
 // ═══════════════════════════════════════════════════════
