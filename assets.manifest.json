@@ -5,7 +5,7 @@
   "scripts/admin-core.js": "9f29501ff8400994",
   "scripts/admin-media-workspace.js": "f6c0efc857efab62",
   "scripts/admin-ui.js": "765a80dfe3513882",
-  "scripts/auth-core.js": "12d804cbdec02938",
+  "scripts/auth-core.js": "a3d31d742ebef84a",
   "scripts/banners.js": "85dc21af1a670697",
   "scripts/blog-page.js": "ed01a40f649bfc10",
   "scripts/invoice-renderer.js": "c40c66fd0ce87c6c",
